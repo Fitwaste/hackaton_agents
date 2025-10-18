@@ -1,0 +1,2520 @@
+[
+    {
+        "id": "run-z2-45",
+        "name": "Carrera Z2 45'",
+        "modality": "run",
+        "intensity": "z2",
+        "duration_min": [
+            40,
+            50
+        ],
+        "muscle_groups": [
+            "legs",
+            "cardio"
+        ],
+        "indoor": false,
+        "tags": [
+            "endurance",
+            "aerobic",
+            "morning"
+        ],
+        "contraindications": [
+            "acute_knee_pain"
+        ]
+    },
+    {
+        "id": "run-tempo-35",
+        "name": "Carrera tempo 35'",
+        "modality": "run",
+        "intensity": "tempo",
+        "duration_min": [
+            30,
+            40
+        ],
+        "muscle_groups": [
+            "legs",
+            "cardio"
+        ],
+        "indoor": false,
+        "tags": [
+            "threshold",
+            "evening"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "run-intervals-40",
+        "name": "Carrera intervalos 40'",
+        "modality": "run",
+        "intensity": "high",
+        "duration_min": [
+            35,
+            45
+        ],
+        "muscle_groups": [
+            "legs",
+            "cardio"
+        ],
+        "indoor": false,
+        "tags": [
+            "intervals",
+            "speed",
+            "vo2max",
+            "morning"
+        ],
+        "contraindications": [
+            "acute_knee_pain",
+            "cardiovascular_issues"
+        ]
+    },
+    {
+        "id": "run-long-90",
+        "name": "Carrera larga 90'",
+        "modality": "run",
+        "intensity": "z2",
+        "duration_min": [
+            85,
+            110
+        ],
+        "muscle_groups": [
+            "legs",
+            "cardio"
+        ],
+        "indoor": false,
+        "tags": [
+            "endurance",
+            "long_distance",
+            "weekend",
+            "morning"
+        ],
+        "contraindications": [
+            "acute_knee_pain"
+        ]
+    },
+    {
+        "id": "run-fartlek-50",
+        "name": "Fartlek 50'",
+        "modality": "run",
+        "intensity": "mixed",
+        "duration_min": [
+            45,
+            55
+        ],
+        "muscle_groups": [
+            "legs",
+            "cardio"
+        ],
+        "indoor": false,
+        "tags": [
+            "variable_pace",
+            "fun",
+            "evening"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "run-hill-repeats-45",
+        "name": "Cuestas repeticiones 45'",
+        "modality": "run",
+        "intensity": "high",
+        "duration_min": [
+            40,
+            50
+        ],
+        "muscle_groups": [
+            "legs",
+            "cardio",
+            "glutes"
+        ],
+        "indoor": false,
+        "tags": [
+            "strength_endurance",
+            "hills",
+            "power"
+        ],
+        "contraindications": [
+            "acute_knee_pain",
+            "achilles_issues"
+        ]
+    },
+    {
+        "id": "run-easy-30",
+        "name": "Carrera recuperación 30'",
+        "modality": "run",
+        "intensity": "z1",
+        "duration_min": [
+            25,
+            35
+        ],
+        "muscle_groups": [
+            "legs",
+            "cardio"
+        ],
+        "indoor": false,
+        "tags": [
+            "recovery",
+            "easy",
+            "morning"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "run-trail-60",
+        "name": "Trail running 60'",
+        "modality": "run",
+        "intensity": "moderate",
+        "duration_min": [
+            55,
+            70
+        ],
+        "muscle_groups": [
+            "legs",
+            "cardio",
+            "core"
+        ],
+        "indoor": false,
+        "tags": [
+            "nature",
+            "technical",
+            "weekend"
+        ],
+        "contraindications": [
+            "ankle_instability"
+        ]
+    },
+    {
+        "id": "bike-z2-60",
+        "name": "Bici Z2 60'",
+        "modality": "bike",
+        "intensity": "z2",
+        "duration_min": [
+            55,
+            70
+        ],
+        "muscle_groups": [
+            "legs",
+            "cardio"
+        ],
+        "indoor": true,
+        "tags": [
+            "endurance",
+            "low_impact"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "bike-intervals-45",
+        "name": "Bici intervalos 45'",
+        "modality": "bike",
+        "intensity": "high",
+        "duration_min": [
+            40,
+            50
+        ],
+        "muscle_groups": [
+            "legs",
+            "cardio"
+        ],
+        "indoor": true,
+        "tags": [
+            "intervals",
+            "hiit",
+            "power"
+        ],
+        "contraindications": [
+            "cardiovascular_issues"
+        ]
+    },
+    {
+        "id": "bike-sweet-spot-50",
+        "name": "Bici sweet spot 50'",
+        "modality": "bike",
+        "intensity": "tempo",
+        "duration_min": [
+            45,
+            55
+        ],
+        "muscle_groups": [
+            "legs",
+            "cardio"
+        ],
+        "indoor": true,
+        "tags": [
+            "threshold",
+            "ftp",
+            "structured"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "bike-long-ride-120",
+        "name": "Ruta larga bici 120'",
+        "modality": "bike",
+        "intensity": "z2",
+        "duration_min": [
+            110,
+            150
+        ],
+        "muscle_groups": [
+            "legs",
+            "cardio"
+        ],
+        "indoor": false,
+        "tags": [
+            "endurance",
+            "outdoor",
+            "weekend",
+            "morning"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "bike-tempo-40",
+        "name": "Bici tempo 40'",
+        "modality": "bike",
+        "intensity": "tempo",
+        "duration_min": [
+            35,
+            45
+        ],
+        "muscle_groups": [
+            "legs",
+            "cardio"
+        ],
+        "indoor": true,
+        "tags": [
+            "threshold",
+            "sustained"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "bike-recovery-40",
+        "name": "Bici recuperación 40'",
+        "modality": "bike",
+        "intensity": "z1",
+        "duration_min": [
+            35,
+            45
+        ],
+        "muscle_groups": [
+            "legs",
+            "cardio"
+        ],
+        "indoor": true,
+        "tags": [
+            "recovery",
+            "easy",
+            "active_recovery"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "bike-mtb-90",
+        "name": "Mountain bike 90'",
+        "modality": "bike",
+        "intensity": "moderate_high",
+        "duration_min": [
+            80,
+            100
+        ],
+        "muscle_groups": [
+            "legs",
+            "cardio",
+            "core"
+        ],
+        "indoor": false,
+        "tags": [
+            "technical",
+            "nature",
+            "weekend"
+        ],
+        "contraindications": [
+            "wrist_issues"
+        ]
+    },
+    {
+        "id": "spinning-45",
+        "name": "Spinning clase 45'",
+        "modality": "bike",
+        "intensity": "high",
+        "duration_min": [
+            40,
+            50
+        ],
+        "muscle_groups": [
+            "legs",
+            "cardio"
+        ],
+        "indoor": true,
+        "tags": [
+            "group_class",
+            "music",
+            "motivation",
+            "evening"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "swim-tech-40",
+        "name": "Natación técnica 40'",
+        "modality": "swim",
+        "intensity": "technique",
+        "duration_min": [
+            35,
+            45
+        ],
+        "muscle_groups": [
+            "upper",
+            "cardio"
+        ],
+        "indoor": true,
+        "tags": [
+            "technique",
+            "low_impact"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "swim-endurance-50",
+        "name": "Natación resistencia 50'",
+        "modality": "swim",
+        "intensity": "moderate",
+        "duration_min": [
+            45,
+            55
+        ],
+        "muscle_groups": [
+            "upper",
+            "cardio",
+            "core"
+        ],
+        "indoor": true,
+        "tags": [
+            "endurance",
+            "continuous",
+            "low_impact"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "swim-intervals-45",
+        "name": "Natación intervalos 45'",
+        "modality": "swim",
+        "intensity": "high",
+        "duration_min": [
+            40,
+            50
+        ],
+        "muscle_groups": [
+            "upper",
+            "cardio"
+        ],
+        "indoor": true,
+        "tags": [
+            "intervals",
+            "speed",
+            "anaerobic"
+        ],
+        "contraindications": [
+            "shoulder_issues"
+        ]
+    },
+    {
+        "id": "swim-pyramid-40",
+        "name": "Natación pirámide 40'",
+        "modality": "swim",
+        "intensity": "moderate_high",
+        "duration_min": [
+            35,
+            45
+        ],
+        "muscle_groups": [
+            "upper",
+            "cardio"
+        ],
+        "indoor": true,
+        "tags": [
+            "structured",
+            "mixed_pace"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "swim-kick-drills-30",
+        "name": "Natación patada 30'",
+        "modality": "swim",
+        "intensity": "moderate",
+        "duration_min": [
+            25,
+            35
+        ],
+        "muscle_groups": [
+            "legs",
+            "cardio",
+            "core"
+        ],
+        "indoor": true,
+        "tags": [
+            "technique",
+            "leg_strength"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "swim-pull-35",
+        "name": "Natación pull buoy 35'",
+        "modality": "swim",
+        "intensity": "moderate",
+        "duration_min": [
+            30,
+            40
+        ],
+        "muscle_groups": [
+            "upper",
+            "cardio"
+        ],
+        "indoor": true,
+        "tags": [
+            "upper_body",
+            "technique"
+        ],
+        "contraindications": [
+            "shoulder_issues"
+        ]
+    },
+    {
+        "id": "aqua-jogging-30",
+        "name": "Aqua jogging 30'",
+        "modality": "swim",
+        "intensity": "moderate",
+        "duration_min": [
+            25,
+            35
+        ],
+        "muscle_groups": [
+            "legs",
+            "cardio"
+        ],
+        "indoor": true,
+        "tags": [
+            "low_impact",
+            "recovery",
+            "rehab"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "strength-full-45",
+        "name": "Fuerza full-body 45'",
+        "modality": "strength",
+        "intensity": "moderate",
+        "duration_min": [
+            40,
+            50
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "compound",
+            "hypertrophy",
+            "gym",
+            "morning"
+        ],
+        "contraindications": [
+            "acute_lower_back_pain"
+        ]
+    },
+    {
+        "id": "strength-upper-50",
+        "name": "Fuerza torso 50'",
+        "modality": "strength",
+        "intensity": "moderate",
+        "duration_min": [
+            45,
+            55
+        ],
+        "muscle_groups": [
+            "upper"
+        ],
+        "indoor": true,
+        "tags": [
+            "compound",
+            "push_pull",
+            "evening"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "strength-lower-50",
+        "name": "Fuerza piernas 50'",
+        "modality": "strength",
+        "intensity": "moderate_high",
+        "duration_min": [
+            45,
+            55
+        ],
+        "muscle_groups": [
+            "legs"
+        ],
+        "indoor": true,
+        "tags": [
+            "compound",
+            "squats",
+            "deadlifts"
+        ],
+        "contraindications": [
+            "acute_knee_pain",
+            "acute_lower_back_pain"
+        ]
+    },
+    {
+        "id": "strength-push-45",
+        "name": "Fuerza empuje 45'",
+        "modality": "strength",
+        "intensity": "moderate",
+        "duration_min": [
+            40,
+            50
+        ],
+        "muscle_groups": [
+            "chest",
+            "shoulders",
+            "triceps"
+        ],
+        "indoor": true,
+        "tags": [
+            "push",
+            "chest",
+            "shoulders"
+        ],
+        "contraindications": [
+            "shoulder_issues"
+        ]
+    },
+    {
+        "id": "strength-pull-45",
+        "name": "Fuerza tracción 45'",
+        "modality": "strength",
+        "intensity": "moderate",
+        "duration_min": [
+            40,
+            50
+        ],
+        "muscle_groups": [
+            "back",
+            "biceps"
+        ],
+        "indoor": true,
+        "tags": [
+            "pull",
+            "back",
+            "biceps"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "strength-legs-glutes-55",
+        "name": "Fuerza piernas y glúteos 55'",
+        "modality": "strength",
+        "intensity": "moderate_high",
+        "duration_min": [
+            50,
+            60
+        ],
+        "muscle_groups": [
+            "legs",
+            "glutes"
+        ],
+        "indoor": true,
+        "tags": [
+            "lower_body",
+            "hypertrophy",
+            "squats"
+        ],
+        "contraindications": [
+            "acute_knee_pain"
+        ]
+    },
+    {
+        "id": "strength-core-30",
+        "name": "Fuerza core 30'",
+        "modality": "strength",
+        "intensity": "moderate",
+        "duration_min": [
+            25,
+            35
+        ],
+        "muscle_groups": [
+            "core"
+        ],
+        "indoor": true,
+        "tags": [
+            "core",
+            "stability",
+            "abs"
+        ],
+        "contraindications": [
+            "acute_lower_back_pain"
+        ]
+    },
+    {
+        "id": "strength-arms-35",
+        "name": "Fuerza brazos 35'",
+        "modality": "strength",
+        "intensity": "moderate",
+        "duration_min": [
+            30,
+            40
+        ],
+        "muscle_groups": [
+            "biceps",
+            "triceps"
+        ],
+        "indoor": true,
+        "tags": [
+            "isolation",
+            "arms",
+            "pump"
+        ],
+        "contraindications": [
+            "elbow_issues"
+        ]
+    },
+    {
+        "id": "strength-shoulders-40",
+        "name": "Fuerza hombros 40'",
+        "modality": "strength",
+        "intensity": "moderate",
+        "duration_min": [
+            35,
+            45
+        ],
+        "muscle_groups": [
+            "shoulders"
+        ],
+        "indoor": true,
+        "tags": [
+            "shoulders",
+            "deltoids",
+            "press"
+        ],
+        "contraindications": [
+            "shoulder_issues"
+        ]
+    },
+    {
+        "id": "strength-chest-back-60",
+        "name": "Fuerza pecho y espalda 60'",
+        "modality": "strength",
+        "intensity": "moderate_high",
+        "duration_min": [
+            55,
+            65
+        ],
+        "muscle_groups": [
+            "chest",
+            "back"
+        ],
+        "indoor": true,
+        "tags": [
+            "compound",
+            "upper_body",
+            "antagonist"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "strength-olympic-lifts-50",
+        "name": "Levantamiento olímpico 50'",
+        "modality": "strength",
+        "intensity": "high",
+        "duration_min": [
+            45,
+            55
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "olympic",
+            "power",
+            "technical",
+            "advanced"
+        ],
+        "contraindications": [
+            "acute_lower_back_pain",
+            "wrist_issues"
+        ]
+    },
+    {
+        "id": "strength-powerlifting-60",
+        "name": "Powerlifting 60'",
+        "modality": "strength",
+        "intensity": "high",
+        "duration_min": [
+            55,
+            70
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "powerlifting",
+            "max_strength",
+            "squat_bench_deadlift"
+        ],
+        "contraindications": [
+            "acute_lower_back_pain",
+            "acute_knee_pain"
+        ]
+    },
+    {
+        "id": "strength-bodyweight-40",
+        "name": "Fuerza peso corporal 40'",
+        "modality": "strength",
+        "intensity": "moderate",
+        "duration_min": [
+            35,
+            45
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "bodyweight",
+            "calisthenics",
+            "no_equipment"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "strength-kettlebell-45",
+        "name": "Entrenamiento kettlebell 45'",
+        "modality": "strength",
+        "intensity": "moderate_high",
+        "duration_min": [
+            40,
+            50
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "kettlebell",
+            "functional",
+            "power"
+        ],
+        "contraindications": [
+            "acute_lower_back_pain"
+        ]
+    },
+    {
+        "id": "crossfit-60",
+        "name": "CrossFit WOD 60'",
+        "modality": "crossfit",
+        "intensity": "high",
+        "duration_min": [
+            55,
+            70
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "crossfit",
+            "metcon",
+            "varied",
+            "community"
+        ],
+        "contraindications": [
+            "acute_lower_back_pain",
+            "cardiovascular_issues"
+        ]
+    },
+    {
+        "id": "crossfit-amrap-30",
+        "name": "CrossFit AMRAP 30'",
+        "modality": "crossfit",
+        "intensity": "high",
+        "duration_min": [
+            25,
+            35
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "crossfit",
+            "amrap",
+            "time_capped"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "crossfit-emom-40",
+        "name": "CrossFit EMOM 40'",
+        "modality": "crossfit",
+        "intensity": "high",
+        "duration_min": [
+            35,
+            45
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "crossfit",
+            "emom",
+            "structured"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "hiit-circuit-30",
+        "name": "HIIT circuito 30'",
+        "modality": "hiit",
+        "intensity": "high",
+        "duration_min": [
+            25,
+            35
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "hiit",
+            "fat_burn",
+            "quick",
+            "evening"
+        ],
+        "contraindications": [
+            "cardiovascular_issues"
+        ]
+    },
+    {
+        "id": "hiit-tabata-20",
+        "name": "Tabata 20'",
+        "modality": "hiit",
+        "intensity": "very_high",
+        "duration_min": [
+            18,
+            25
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "tabata",
+            "intense",
+            "quick",
+            "morning"
+        ],
+        "contraindications": [
+            "cardiovascular_issues"
+        ]
+    },
+    {
+        "id": "hiit-cardio-40",
+        "name": "HIIT cardio 40'",
+        "modality": "hiit",
+        "intensity": "high",
+        "duration_min": [
+            35,
+            45
+        ],
+        "muscle_groups": [
+            "legs",
+            "cardio"
+        ],
+        "indoor": true,
+        "tags": [
+            "hiit",
+            "cardio_focused",
+            "no_equipment"
+        ],
+        "contraindications": [
+            "acute_knee_pain"
+        ]
+    },
+    {
+        "id": "functional-training-50",
+        "name": "Entrenamiento funcional 50'",
+        "modality": "functional",
+        "intensity": "moderate_high",
+        "duration_min": [
+            45,
+            55
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "functional",
+            "real_world",
+            "compound"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "circuit-training-45",
+        "name": "Entrenamiento en circuito 45'",
+        "modality": "circuit",
+        "intensity": "moderate_high",
+        "duration_min": [
+            40,
+            50
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "circuit",
+            "stations",
+            "variety"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "yoga-vinyasa-60",
+        "name": "Yoga Vinyasa 60'",
+        "modality": "yoga",
+        "intensity": "low_moderate",
+        "duration_min": [
+            55,
+            70
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "yoga",
+            "flexibility",
+            "flow",
+            "mindfulness"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "yoga-power-50",
+        "name": "Power Yoga 50'",
+        "modality": "yoga",
+        "intensity": "moderate",
+        "duration_min": [
+            45,
+            55
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "yoga",
+            "strength",
+            "flexibility"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "yoga-yin-60",
+        "name": "Yin Yoga 60'",
+        "modality": "yoga",
+        "intensity": "low",
+        "duration_min": [
+            55,
+            70
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "yoga",
+            "relaxation",
+            "deep_stretch",
+            "evening"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "yoga-hatha-50",
+        "name": "Hatha Yoga 50'",
+        "modality": "yoga",
+        "intensity": "low_moderate",
+        "duration_min": [
+            45,
+            55
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "yoga",
+            "balance",
+            "traditional"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "pilates-mat-45",
+        "name": "Pilates mat 45'",
+        "modality": "pilates",
+        "intensity": "moderate",
+        "duration_min": [
+            40,
+            50
+        ],
+        "muscle_groups": [
+            "core",
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "pilates",
+            "core",
+            "stability",
+            "controlled"
+        ],
+        "contraindications": [
+            "acute_lower_back_pain"
+        ]
+    },
+    {
+        "id": "pilates-reformer-50",
+        "name": "Pilates reformer 50'",
+        "modality": "pilates",
+        "intensity": "moderate",
+        "duration_min": [
+            45,
+            55
+        ],
+        "muscle_groups": [
+            "core",
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "pilates",
+            "machine",
+            "resistance"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "stretching-30",
+        "name": "Estiramientos 30'",
+        "modality": "stretching",
+        "intensity": "low",
+        "duration_min": [
+            25,
+            35
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "flexibility",
+            "recovery",
+            "mobility",
+            "evening"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "mobility-work-30",
+        "name": "Trabajo de movilidad 30'",
+        "modality": "mobility",
+        "intensity": "low",
+        "duration_min": [
+            25,
+            35
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "mobility",
+            "joint_health",
+            "prehab"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "foam-rolling-20",
+        "name": "Foam rolling 20'",
+        "modality": "recovery",
+        "intensity": "low",
+        "duration_min": [
+            15,
+            25
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "recovery",
+            "myofascial",
+            "self_massage"
+        ],
+        "contraindications": [
+            "acute_inflammation"
+        ]
+    },
+    {
+        "id": "padel-60",
+        "name": "Pádel 60'",
+        "modality": "padel",
+        "intensity": "moderate_high",
+        "duration_min": [
+            55,
+            70
+        ],
+        "muscle_groups": [
+            "mixed"
+        ],
+        "indoor": false,
+        "tags": [
+            "agility",
+            "change_of_direction",
+            "weekend"
+        ],
+        "contraindications": [
+            "ankle_instability"
+        ]
+    },
+    {
+        "id": "padel-90",
+        "name": "Pádel 90'",
+        "modality": "padel",
+        "intensity": "moderate_high",
+        "duration_min": [
+            85,
+            100
+        ],
+        "muscle_groups": [
+            "mixed"
+        ],
+        "indoor": false,
+        "tags": [
+            "agility",
+            "social",
+            "weekend",
+            "doubles"
+        ],
+        "contraindications": [
+            "ankle_instability"
+        ]
+    },
+    {
+        "id": "tennis-singles-75",
+        "name": "Tenis individual 75'",
+        "modality": "tennis",
+        "intensity": "high",
+        "duration_min": [
+            70,
+            90
+        ],
+        "muscle_groups": [
+            "mixed"
+        ],
+        "indoor": false,
+        "tags": [
+            "agility",
+            "sprints",
+            "change_of_direction"
+        ],
+        "contraindications": [
+            "ankle_instability",
+            "shoulder_issues"
+        ]
+    },
+    {
+        "id": "tennis-doubles-60",
+        "name": "Tenis dobles 60'",
+        "modality": "tennis",
+        "intensity": "moderate",
+        "duration_min": [
+            55,
+            70
+        ],
+        "muscle_groups": [
+            "mixed"
+        ],
+        "indoor": false,
+        "tags": [
+            "social",
+            "weekend",
+            "doubles"
+        ],
+        "contraindications": [
+            "shoulder_issues"
+        ]
+    },
+    {
+        "id": "tennis-practice-50",
+        "name": "Tenis práctica 50'",
+        "modality": "tennis",
+        "intensity": "moderate",
+        "duration_min": [
+            45,
+            55
+        ],
+        "muscle_groups": [
+            "upper",
+            "legs"
+        ],
+        "indoor": false,
+        "tags": [
+            "technique",
+            "drills",
+            "improvement"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "squash-45",
+        "name": "Squash 45'",
+        "modality": "squash",
+        "intensity": "high",
+        "duration_min": [
+            40,
+            50
+        ],
+        "muscle_groups": [
+            "mixed"
+        ],
+        "indoor": true,
+        "tags": [
+            "agility",
+            "anaerobic",
+            "intense"
+        ],
+        "contraindications": [
+            "ankle_instability",
+            "cardiovascular_issues"
+        ]
+    },
+    {
+        "id": "badminton-60",
+        "name": "Bádminton 60'",
+        "modality": "badminton",
+        "intensity": "moderate_high",
+        "duration_min": [
+            55,
+            70
+        ],
+        "muscle_groups": [
+            "mixed"
+        ],
+        "indoor": true,
+        "tags": [
+            "agility",
+            "quick_reflexes",
+            "social"
+        ],
+        "contraindications": [
+            "ankle_instability"
+        ]
+    },
+    {
+        "id": "football-75",
+        "name": "Fútbol 7 (75')",
+        "modality": "football",
+        "intensity": "high",
+        "duration_min": [
+            70,
+            85
+        ],
+        "muscle_groups": [
+            "mixed"
+        ],
+        "indoor": false,
+        "tags": [
+            "team_sport",
+            "sprints",
+            "evening",
+            "weekend"
+        ],
+        "contraindications": [
+            "ankle_instability"
+        ]
+    },
+    {
+        "id": "football-90",
+        "name": "Fútbol 11 (90')",
+        "modality": "football",
+        "intensity": "high",
+        "duration_min": [
+            85,
+            100
+        ],
+        "muscle_groups": [
+            "mixed"
+        ],
+        "indoor": false,
+        "tags": [
+            "team_sport",
+            "endurance",
+            "weekend"
+        ],
+        "contraindications": [
+            "ankle_instability",
+            "acute_knee_pain"
+        ]
+    },
+    {
+        "id": "football-5-50",
+        "name": "Fútbol sala 50'",
+        "modality": "football",
+        "intensity": "high",
+        "duration_min": [
+            45,
+            55
+        ],
+        "muscle_groups": [
+            "mixed"
+        ],
+        "indoor": true,
+        "tags": [
+            "team_sport",
+            "quick_changes",
+            "technical",
+            "evening"
+        ],
+        "contraindications": [
+            "ankle_instability"
+        ]
+    },
+    {
+        "id": "basketball-60",
+        "name": "Baloncesto 60'",
+        "modality": "basketball",
+        "intensity": "high",
+        "duration_min": [
+            55,
+            70
+        ],
+        "muscle_groups": [
+            "mixed"
+        ],
+        "indoor": true,
+        "tags": [
+            "team_sport",
+            "jumps",
+            "anaerobic",
+            "weekend"
+        ],
+        "contraindications": [
+            "ankle_instability",
+            "acute_knee_pain"
+        ]
+    },
+    {
+        "id": "basketball-practice-50",
+        "name": "Baloncesto entrenamiento 50'",
+        "modality": "basketball",
+        "intensity": "moderate",
+        "duration_min": [
+            45,
+            55
+        ],
+        "muscle_groups": [
+            "mixed"
+        ],
+        "indoor": true,
+        "tags": [
+            "drills",
+            "technique",
+            "shooting"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "basketball-3x3-40",
+        "name": "Baloncesto 3x3 40'",
+        "modality": "basketball",
+        "intensity": "high",
+        "duration_min": [
+            35,
+            45
+        ],
+        "muscle_groups": [
+            "mixed"
+        ],
+        "indoor": true,
+        "tags": [
+            "team_sport",
+            "intense",
+            "quick_games"
+        ],
+        "contraindications": [
+            "ankle_instability"
+        ]
+    },
+    {
+        "id": "volleyball-60",
+        "name": "Voleibol 60'",
+        "modality": "volleyball",
+        "intensity": "moderate_high",
+        "duration_min": [
+            55,
+            70
+        ],
+        "muscle_groups": [
+            "mixed"
+        ],
+        "indoor": true,
+        "tags": [
+            "team_sport",
+            "jumps",
+            "social",
+            "weekend"
+        ],
+        "contraindications": [
+            "ankle_instability",
+            "shoulder_issues"
+        ]
+    },
+    {
+        "id": "volleyball-beach-75",
+        "name": "Voleibol playa 75'",
+        "modality": "volleyball",
+        "intensity": "high",
+        "duration_min": [
+            70,
+            85
+        ],
+        "muscle_groups": [
+            "mixed"
+        ],
+        "indoor": false,
+        "tags": [
+            "team_sport",
+            "sand",
+            "summer",
+            "weekend"
+        ],
+        "contraindications": [
+            "ankle_instability"
+        ]
+    },
+    {
+        "id": "boxing-technique-45",
+        "name": "Boxeo técnica 45'",
+        "modality": "boxing",
+        "intensity": "moderate",
+        "duration_min": [
+            40,
+            50
+        ],
+        "muscle_groups": [
+            "upper",
+            "cardio"
+        ],
+        "indoor": true,
+        "tags": [
+            "technique",
+            "coordination",
+            "combat"
+        ],
+        "contraindications": [
+            "wrist_issues",
+            "shoulder_issues"
+        ]
+    },
+    {
+        "id": "boxing-bag-work-40",
+        "name": "Boxeo saco 40'",
+        "modality": "boxing",
+        "intensity": "high",
+        "duration_min": [
+            35,
+            45
+        ],
+        "muscle_groups": [
+            "upper",
+            "cardio"
+        ],
+        "indoor": true,
+        "tags": [
+            "power",
+            "endurance",
+            "stress_relief"
+        ],
+        "contraindications": [
+            "wrist_issues"
+        ]
+    },
+    {
+        "id": "boxing-sparring-30",
+        "name": "Boxeo sparring 30'",
+        "modality": "boxing",
+        "intensity": "high",
+        "duration_min": [
+            25,
+            35
+        ],
+        "muscle_groups": [
+            "mixed"
+        ],
+        "indoor": true,
+        "tags": [
+            "combat",
+            "reactive",
+            "advanced"
+        ],
+        "contraindications": [
+            "wrist_issues",
+            "cardiovascular_issues"
+        ]
+    },
+    {
+        "id": "kickboxing-50",
+        "name": "Kickboxing 50'",
+        "modality": "kickboxing",
+        "intensity": "high",
+        "duration_min": [
+            45,
+            55
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "combat",
+            "cardio",
+            "full_body"
+        ],
+        "contraindications": [
+            "ankle_instability",
+            "wrist_issues"
+        ]
+    },
+    {
+        "id": "muay-thai-60",
+        "name": "Muay Thai 60'",
+        "modality": "muay_thai",
+        "intensity": "high",
+        "duration_min": [
+            55,
+            70
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "combat",
+            "technical",
+            "conditioning"
+        ],
+        "contraindications": [
+            "ankle_instability",
+            "wrist_issues"
+        ]
+    },
+    {
+        "id": "mma-training-60",
+        "name": "MMA entrenamiento 60'",
+        "modality": "mma",
+        "intensity": "high",
+        "duration_min": [
+            55,
+            70
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "combat",
+            "grappling",
+            "striking",
+            "varied"
+        ],
+        "contraindications": [
+            "acute_lower_back_pain",
+            "shoulder_issues"
+        ]
+    },
+    {
+        "id": "judo-60",
+        "name": "Judo 60'",
+        "modality": "judo",
+        "intensity": "high",
+        "duration_min": [
+            55,
+            70
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "martial_arts",
+            "throws",
+            "grappling",
+            "technical"
+        ],
+        "contraindications": [
+            "acute_lower_back_pain",
+            "shoulder_issues"
+        ]
+    },
+    {
+        "id": "jiu-jitsu-60",
+        "name": "Jiu-Jitsu brasileño 60'",
+        "modality": "jiu_jitsu",
+        "intensity": "moderate_high",
+        "duration_min": [
+            55,
+            70
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "martial_arts",
+            "ground_work",
+            "technical",
+            "problem_solving"
+        ],
+        "contraindications": [
+            "acute_lower_back_pain"
+        ]
+    },
+    {
+        "id": "karate-50",
+        "name": "Karate 50'",
+        "modality": "karate",
+        "intensity": "moderate",
+        "duration_min": [
+            45,
+            55
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "martial_arts",
+            "discipline",
+            "kata"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "climbing-indoor-90",
+        "name": "Escalada indoor 90'",
+        "modality": "climbing",
+        "intensity": "moderate_high",
+        "duration_min": [
+            80,
+            100
+        ],
+        "muscle_groups": [
+            "upper",
+            "core"
+        ],
+        "indoor": true,
+        "tags": [
+            "climbing",
+            "problem_solving",
+            "upper_body_strength"
+        ],
+        "contraindications": [
+            "shoulder_issues",
+            "finger_injuries"
+        ]
+    },
+    {
+        "id": "bouldering-60",
+        "name": "Boulder 60'",
+        "modality": "climbing",
+        "intensity": "moderate_high",
+        "duration_min": [
+            55,
+            70
+        ],
+        "muscle_groups": [
+            "upper",
+            "core"
+        ],
+        "indoor": true,
+        "tags": [
+            "climbing",
+            "power",
+            "problem_solving"
+        ],
+        "contraindications": [
+            "shoulder_issues",
+            "finger_injuries"
+        ]
+    },
+    {
+        "id": "climbing-outdoor-180",
+        "name": "Escalada outdoor 180'",
+        "modality": "climbing",
+        "intensity": "moderate_high",
+        "duration_min": [
+            150,
+            210
+        ],
+        "muscle_groups": [
+            "upper",
+            "core",
+            "legs"
+        ],
+        "indoor": false,
+        "tags": [
+            "climbing",
+            "nature",
+            "adventure",
+            "weekend"
+        ],
+        "contraindications": [
+            "shoulder_issues",
+            "cardiovascular_issues"
+        ]
+    },
+    {
+        "id": "hiking-easy-90",
+        "name": "Senderismo suave 90'",
+        "modality": "hiking",
+        "intensity": "low_moderate",
+        "duration_min": [
+            80,
+            120
+        ],
+        "muscle_groups": [
+            "legs",
+            "cardio"
+        ],
+        "indoor": false,
+        "tags": [
+            "nature",
+            "relaxing",
+            "weekend",
+            "morning"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "hiking-moderate-120",
+        "name": "Senderismo moderado 120'",
+        "modality": "hiking",
+        "intensity": "moderate",
+        "duration_min": [
+            110,
+            150
+        ],
+        "muscle_groups": [
+            "legs",
+            "cardio"
+        ],
+        "indoor": false,
+        "tags": [
+            "nature",
+            "endurance",
+            "weekend"
+        ],
+        "contraindications": [
+            "acute_knee_pain"
+        ]
+    },
+    {
+        "id": "trekking-240",
+        "name": "Trekking 240'",
+        "modality": "hiking",
+        "intensity": "moderate_high",
+        "duration_min": [
+            210,
+            300
+        ],
+        "muscle_groups": [
+            "legs",
+            "cardio",
+            "core"
+        ],
+        "indoor": false,
+        "tags": [
+            "nature",
+            "adventure",
+            "weekend",
+            "endurance"
+        ],
+        "contraindications": [
+            "acute_knee_pain",
+            "cardiovascular_issues"
+        ]
+    },
+    {
+        "id": "mountaineering-360",
+        "name": "Montañismo 360'",
+        "modality": "hiking",
+        "intensity": "high",
+        "duration_min": [
+            300,
+            420
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": false,
+        "tags": [
+            "nature",
+            "adventure",
+            "weekend",
+            "challenging"
+        ],
+        "contraindications": [
+            "acute_knee_pain",
+            "cardiovascular_issues",
+            "altitude_sensitivity"
+        ]
+    },
+    {
+        "id": "kayak-60",
+        "name": "Kayak 60'",
+        "modality": "kayak",
+        "intensity": "moderate",
+        "duration_min": [
+            55,
+            70
+        ],
+        "muscle_groups": [
+            "upper",
+            "core",
+            "cardio"
+        ],
+        "indoor": false,
+        "tags": [
+            "water_sport",
+            "nature",
+            "upper_body"
+        ],
+        "contraindications": [
+            "shoulder_issues",
+            "acute_lower_back_pain"
+        ]
+    },
+    {
+        "id": "kayak-90",
+        "name": "Kayak largo 90'",
+        "modality": "kayak",
+        "intensity": "moderate",
+        "duration_min": [
+            80,
+            100
+        ],
+        "muscle_groups": [
+            "upper",
+            "core",
+            "cardio"
+        ],
+        "indoor": false,
+        "tags": [
+            "water_sport",
+            "endurance",
+            "weekend"
+        ],
+        "contraindications": [
+            "shoulder_issues"
+        ]
+    },
+    {
+        "id": "sup-paddle-60",
+        "name": "Paddle surf 60'",
+        "modality": "sup",
+        "intensity": "moderate",
+        "duration_min": [
+            55,
+            70
+        ],
+        "muscle_groups": [
+            "upper",
+            "core",
+            "legs"
+        ],
+        "indoor": false,
+        "tags": [
+            "water_sport",
+            "balance",
+            "core_strength"
+        ],
+        "contraindications": [
+            "ankle_instability",
+            "acute_lower_back_pain"
+        ]
+    },
+    {
+        "id": "sup-yoga-50",
+        "name": "SUP yoga 50'",
+        "modality": "sup",
+        "intensity": "low_moderate",
+        "duration_min": [
+            45,
+            55
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": false,
+        "tags": [
+            "water_sport",
+            "balance",
+            "yoga",
+            "mindfulness"
+        ],
+        "contraindications": [
+            "ankle_instability"
+        ]
+    },
+    {
+        "id": "sup-race-75",
+        "name": "Paddle surf race 75'",
+        "modality": "sup",
+        "intensity": "high",
+        "duration_min": [
+            70,
+            85
+        ],
+        "muscle_groups": [
+            "upper",
+            "core",
+            "cardio"
+        ],
+        "indoor": false,
+        "tags": [
+            "water_sport",
+            "competition",
+            "endurance"
+        ],
+        "contraindications": [
+            "shoulder_issues"
+        ]
+    },
+    {
+        "id": "surf-90",
+        "name": "Surf 90'",
+        "modality": "surf",
+        "intensity": "moderate_high",
+        "duration_min": [
+            80,
+            120
+        ],
+        "muscle_groups": [
+            "upper",
+            "core",
+            "legs"
+        ],
+        "indoor": false,
+        "tags": [
+            "water_sport",
+            "ocean",
+            "balance",
+            "paddling"
+        ],
+        "contraindications": [
+            "shoulder_issues"
+        ]
+    },
+    {
+        "id": "windsurf-90",
+        "name": "Windsurf 90'",
+        "modality": "windsurf",
+        "intensity": "high",
+        "duration_min": [
+            80,
+            120
+        ],
+        "muscle_groups": [
+            "upper",
+            "core",
+            "legs"
+        ],
+        "indoor": false,
+        "tags": [
+            "water_sport",
+            "technical",
+            "upper_body_strength"
+        ],
+        "contraindications": [
+            "shoulder_issues",
+            "acute_lower_back_pain"
+        ]
+    },
+    {
+        "id": "kitesurf-90",
+        "name": "Kitesurf 90'",
+        "modality": "kitesurf",
+        "intensity": "high",
+        "duration_min": [
+            80,
+            120
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": false,
+        "tags": [
+            "water_sport",
+            "adrenaline",
+            "technical"
+        ],
+        "contraindications": [
+            "shoulder_issues",
+            "acute_lower_back_pain"
+        ]
+    },
+    {
+        "id": "rowing-erg-40",
+        "name": "Remo ergómetro 40'",
+        "modality": "rowing",
+        "intensity": "moderate_high",
+        "duration_min": [
+            35,
+            45
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "full_body",
+            "cardio",
+            "low_impact"
+        ],
+        "contraindications": [
+            "acute_lower_back_pain"
+        ]
+    },
+    {
+        "id": "rowing-erg-intervals-30",
+        "name": "Remo intervalos 30'",
+        "modality": "rowing",
+        "intensity": "high",
+        "duration_min": [
+            25,
+            35
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "intervals",
+            "cardio",
+            "power"
+        ],
+        "contraindications": [
+            "acute_lower_back_pain"
+        ]
+    },
+    {
+        "id": "rowing-water-60",
+        "name": "Remo en agua 60'",
+        "modality": "rowing",
+        "intensity": "moderate",
+        "duration_min": [
+            55,
+            70
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": false,
+        "tags": [
+            "water_sport",
+            "nature",
+            "technical"
+        ],
+        "contraindications": [
+            "acute_lower_back_pain"
+        ]
+    },
+    {
+        "id": "elliptical-40",
+        "name": "Elíptica 40'",
+        "modality": "elliptical",
+        "intensity": "moderate",
+        "duration_min": [
+            35,
+            45
+        ],
+        "muscle_groups": [
+            "legs",
+            "cardio"
+        ],
+        "indoor": true,
+        "tags": [
+            "low_impact",
+            "cardio",
+            "machine"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "elliptical-hiit-30",
+        "name": "Elíptica HIIT 30'",
+        "modality": "elliptical",
+        "intensity": "high",
+        "duration_min": [
+            25,
+            35
+        ],
+        "muscle_groups": [
+            "legs",
+            "cardio"
+        ],
+        "indoor": true,
+        "tags": [
+            "hiit",
+            "low_impact",
+            "intervals"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "stair-climber-30",
+        "name": "Escaladora 30'",
+        "modality": "stair_climber",
+        "intensity": "moderate_high",
+        "duration_min": [
+            25,
+            35
+        ],
+        "muscle_groups": [
+            "legs",
+            "glutes",
+            "cardio"
+        ],
+        "indoor": true,
+        "tags": [
+            "cardio",
+            "lower_body",
+            "machine"
+        ],
+        "contraindications": [
+            "acute_knee_pain"
+        ]
+    },
+    {
+        "id": "jump-rope-20",
+        "name": "Saltar cuerda 20'",
+        "modality": "jump_rope",
+        "intensity": "high",
+        "duration_min": [
+            15,
+            25
+        ],
+        "muscle_groups": [
+            "legs",
+            "cardio"
+        ],
+        "indoor": true,
+        "tags": [
+            "cardio",
+            "coordination",
+            "quick"
+        ],
+        "contraindications": [
+            "ankle_instability",
+            "acute_knee_pain"
+        ]
+    },
+    {
+        "id": "jump-rope-intervals-15",
+        "name": "Saltar cuerda intervalos 15'",
+        "modality": "jump_rope",
+        "intensity": "very_high",
+        "duration_min": [
+            12,
+            20
+        ],
+        "muscle_groups": [
+            "legs",
+            "cardio"
+        ],
+        "indoor": true,
+        "tags": [
+            "hiit",
+            "coordination",
+            "quick"
+        ],
+        "contraindications": [
+            "ankle_instability"
+        ]
+    },
+    {
+        "id": "battle-ropes-20",
+        "name": "Battle ropes 20'",
+        "modality": "functional",
+        "intensity": "high",
+        "duration_min": [
+            15,
+            25
+        ],
+        "muscle_groups": [
+            "upper",
+            "core",
+            "cardio"
+        ],
+        "indoor": true,
+        "tags": [
+            "power",
+            "cardio",
+            "upper_body"
+        ],
+        "contraindications": [
+            "shoulder_issues"
+        ]
+    },
+    {
+        "id": "trx-suspension-40",
+        "name": "TRX suspensión 40'",
+        "modality": "functional",
+        "intensity": "moderate",
+        "duration_min": [
+            35,
+            45
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "suspension",
+            "core",
+            "stability"
+        ],
+        "contraindications": []
+    },
+    {
+        "id": "sled-push-pull-25",
+        "name": "Trineo empujar/tirar 25'",
+        "modality": "functional",
+        "intensity": "high",
+        "duration_min": [
+            20,
+            30
+        ],
+        "muscle_groups": [
+            "legs",
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "power",
+            "conditioning",
+            "lower_body"
+        ],
+        "contraindications": [
+            "acute_lower_back_pain",
+            "acute_knee_pain"
+        ]
+    },
+    {
+        "id": "farmers-walk-20",
+        "name": "Farmer's walk 20'",
+        "modality": "functional",
+        "intensity": "moderate_high",
+        "duration_min": [
+            15,
+            25
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "grip_strength",
+            "core",
+            "functional"
+        ],
+        "contraindications": [
+            "acute_lower_back_pain"
+        ]
+    },
+    {
+        "id": "tire-flips-20",
+        "name": "Volteo de neumático 20'",
+        "modality": "functional",
+        "intensity": "very_high",
+        "duration_min": [
+            15,
+            25
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "power",
+            "explosive",
+            "strongman"
+        ],
+        "contraindications": [
+            "acute_lower_back_pain",
+            "cardiovascular_issues"
+        ]
+    },
+    {
+        "id": "box-jumps-25",
+        "name": "Saltos al cajón 25'",
+        "modality": "plyometric",
+        "intensity": "high",
+        "duration_min": [
+            20,
+            30
+        ],
+        "muscle_groups": [
+            "legs"
+        ],
+        "indoor": true,
+        "tags": [
+            "plyometric",
+            "power",
+            "explosive"
+        ],
+        "contraindications": [
+            "acute_knee_pain",
+            "ankle_instability"
+        ]
+    },
+    {
+        "id": "plyometric-circuit-30",
+        "name": "Circuito pliométrico 30'",
+        "modality": "plyometric",
+        "intensity": "high",
+        "duration_min": [
+            25,
+            35
+        ],
+        "muscle_groups": [
+            "legs",
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "plyometric",
+            "explosive",
+            "power"
+        ],
+        "contraindications": [
+            "acute_knee_pain",
+            "ankle_instability"
+        ]
+    },
+    {
+        "id": "agility-drills-30",
+        "name": "Ejercicios de agilidad 30'",
+        "modality": "agility",
+        "intensity": "moderate_high",
+        "duration_min": [
+            25,
+            35
+        ],
+        "muscle_groups": [
+            "legs",
+            "cardio"
+        ],
+        "indoor": true,
+        "tags": [
+            "agility",
+            "change_of_direction",
+            "speed"
+        ],
+        "contraindications": [
+            "ankle_instability"
+        ]
+    },
+    {
+        "id": "speed-training-35",
+        "name": "Entrenamiento de velocidad 35'",
+        "modality": "speed",
+        "intensity": "high",
+        "duration_min": [
+            30,
+            40
+        ],
+        "muscle_groups": [
+            "legs"
+        ],
+        "indoor": false,
+        "tags": [
+            "speed",
+            "sprints",
+            "acceleration"
+        ],
+        "contraindications": [
+            "acute_knee_pain",
+            "hamstring_issues"
+        ]
+    },
+    {
+        "id": "sprint-intervals-30",
+        "name": "Sprint intervalos 30'",
+        "modality": "speed",
+        "intensity": "very_high",
+        "duration_min": [
+            25,
+            35
+        ],
+        "muscle_groups": [
+            "legs",
+            "cardio"
+        ],
+        "indoor": false,
+        "tags": [
+            "sprints",
+            "anaerobic",
+            "speed"
+        ],
+        "contraindications": [
+            "acute_knee_pain",
+            "hamstring_issues"
+        ]
+    },
+    {
+        "id": "zumba-50",
+        "name": "Zumba 50'",
+        "modality": "dance",
+        "intensity": "moderate",
+        "duration_min": [
+            45,
+            55
+        ],
+        "muscle_groups": [
+            "full"
+        ],
+        "indoor": true,
+        "tags": [
+            "dance",
+            "fun",
+            "group_class",
+            "cardio"
+        ],
+        "contraindications": []
+    }
+]

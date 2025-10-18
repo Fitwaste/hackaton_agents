@@ -1,0 +1,23 @@
+name: exercises
+type: Backend Service
+
+image:
+  build:
+    dockerfile: ./services/exercises_planner/Dockerfile
+    context: .                 # 👈 MUY IMPORTANTE: contexto = raíz del repo
+port: 8002
+
+cpu: 256
+memory: 512
+
+variables:
+  AWS_REGION: eu-west-1
+  EXERCISES_BUCKET: hackathon-exercises-1760825496
+  EXERCISES_KEY: exercises.json
+
+healthcheck:
+  path: /healthz
+  port: 8002
+  healthy_threshold: 2
+  interval: 10s
+  timeout: 5s

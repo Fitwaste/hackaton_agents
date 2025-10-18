@@ -5,3 +5,4 @@ services/grocery_shopper/data
 services/grocery_shopper/exports
 .env
 
+aws/
