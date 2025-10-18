@@ -1,0 +1,45 @@
+services:
+  exercises:
+    image: python:3.11
+    working_dir: /app
+    volumes: [".:/app"]
+    command: bash -lc "pip install fastapi uvicorn pydantic boto3 && uvicorn services.exercises_planner.main:app --host 0.0.0.0 --port 8002"
+    environment:
+      AWS_REGION: ${AWS_REGION:-eu-west-1}
+      EXERCISES_BUCKET: ${EXERCISES_BUCKET:-}       # vacío = lee local data/exercises.json
+      EXERCISES_KEY: ${EXERCISES_KEY:-exercises.json}
+    ports: ["8002:8002"]
+
+  food:
+    image: python:3.11
+    working_dir: /app
+    volumes: [".:/app"]
+    command: bash -lc "pip install fastapi uvicorn && uvicorn mock_food:app --host 0.0.0.0 --port 8001"
+    ports: ["8001:8001"]
+
+  orchestrator:
+    image: python:3.11
+    working_dir: /app
+    volumes: [".:/app"]
+    command: bash -lc "pip install fastapi uvicorn pydantic requests && uvicorn services.orchestrator.main:app --host 0.0.0.0 --port 8000"
+    environment:
+      FOOD_AGENT_URL: "http://food:8001"
+      FOOD_TIMEOUT_SEC: "10"
+      FOOD_RETRIES: "0"
+      EXER_PLANNER_URL: "http://exercises:8002/exercises"
+      EXER_TIMEOUT_SEC: "8"
+      EXER_RETRIES: "0"
+      APP_VERSION: "0.1.0"
+      ENVIRONMENT: "docker-local"
+    ports: ["8000:8000"]
+    depends_on: [exercises, food]
+
+  frontend:
+    image: python:3.11
+    working_dir: /app
+    volumes: [".:/app"]
+    command: bash -lc "pip install streamlit plotly pandas requests && streamlit run app-frontend/app.py --server.port 8501 --server.headless true --browser.gatherUsageStats false"
+    environment:
+      ORCHESTRATOR_URL: "http://orchestrator:8000/orchestrator/plan"
+    ports: ["8501:8501"]
+    depends_on: [orchestrator]
