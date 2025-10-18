@@ -1,0 +1,483 @@
+🧪 ENHANCED AGENT TESTING WITH DETAILED LOGGING
+================================================================================
+📅 Test Date: 2025-10-19 00:28:12
+🤖 Agent ID: QYN1EI0AJJ
+🔗 Alias ID: ILXVGUIVFC
+🆔 Session ID: fa182ee8-1dbd-457e-998a-d70b4d760825
+📊 Total Queries: 26
+These queries should trigger:
+1. 📚 Knowledge Base retrieval for nutritional/product info
+2. 🚀 Lambda function calls for actual supermarket inventory
+================================================================================
+
+🔍 TEST 1/26: What categories are available in the supermarket?
+----------------------------------------------------------------------
+📡 Processing response stream...
+
+
+🚀 ACTION GROUP INVOCATION DETECTED!
+   Action Group: crawlingSupermarket
+   Function: None
+   Parameters: []
+
+📥 LAMBDA RESPONSE RECEIVED:
+{
+  "error": "Unexpected error: Invalid or missing action: None. Valid actions from OpenAPI: list_categories, get_category_details, get_products, search_products"
+}
+
+
+🚀 ACTION GROUP INVOCATION DETECTED!
+   Action Group: crawlingSupermarket
+   Function: None
+   Parameters: []
+
+📥 LAMBDA RESPONSE RECEIVED:
+{
+  "error": "Unexpected error: Invalid or missing action: None. Valid actions from OpenAPI: list_categories, get_category_details, get_products, search_products"
+}
+ I'm sorry, but there was an unexpected error while trying to retrieve the list of categories. Please try again later.  
+
+📊 DETAILED SUMMARY FOR QUERY 1:
+============================================================
+   🎯 Query: What categories are available in the supermarket?
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ✅ YES
+   📊 Action Group Invocations: 2
+   🎉 SUCCESS: Agent used your Lambda function!
+      - Called None in crawlingSupermarket
+      - Called None in crawlingSupermarket
+   ⚠️ PARTIAL: Called Lambda but didn't use KB
+   📝 Agent Response Length: 120 characters
+----------------------------------------------------------------------
+
+🔍 TEST 2/26: Can you show me all the main product categories?
+----------------------------------------------------------------------
+📡 Processing response stream...
+
+
+🚀 ACTION GROUP INVOCATION DETECTED!
+   Action Group: crawlingSupermarket
+   Function: None
+   Parameters: []
+
+📥 LAMBDA RESPONSE RECEIVED:
+{
+  "error": "Unexpected error: Invalid or missing action: None. Valid actions from OpenAPI: list_categories, get_category_details, get_products, search_products"
+}
+I'm sorry, but there was an unexpected error while trying to retrieve the list of categories. Please try again later.
+
+📊 DETAILED SUMMARY FOR QUERY 2:
+============================================================
+   🎯 Query: Can you show me all the main product categories?
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ✅ YES
+   📊 Action Group Invocations: 1
+   🎉 SUCCESS: Agent used your Lambda function!
+      - Called None in crawlingSupermarket
+   ⚠️ PARTIAL: Called Lambda but didn't use KB
+   📝 Agent Response Length: 117 characters
+----------------------------------------------------------------------
+
+🔍 TEST 3/26: I want high protein products for muscle building
+----------------------------------------------------------------------
+📡 Processing response stream...
+Sorry, I am unable to assist you with this request.
+
+📊 DETAILED SUMMARY FOR QUERY 3:
+============================================================
+   🎯 Query: I want high protein products for muscle building
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 51 characters
+----------------------------------------------------------------------
+
+🔍 TEST 4/26: Find me protein-rich foods like meat, fish, and eggs
+----------------------------------------------------------------------
+📡 Processing response stream...
+Sorry, I am unable to assist you with this request.
+
+📊 DETAILED SUMMARY FOR QUERY 4:
+============================================================
+   🎯 Query: Find me protein-rich foods like meat, fish, and eggs
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 51 characters
+----------------------------------------------------------------------
+
+🔍 TEST 5/26: Search for products with high protein content
+----------------------------------------------------------------------
+📡 Processing response stream...
+Could you please provide specific keywords related to high protein products for muscle building, such as 'protein, meat, fish' or 'healthy, snacks, nuts'?
+
+📊 DETAILED SUMMARY FOR QUERY 5:
+============================================================
+   🎯 Query: Search for products with high protein content
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 154 characters
+----------------------------------------------------------------------
+
+🔍 TEST 6/26: What protein sources are available in the store?
+----------------------------------------------------------------------
+📡 Processing response stream...
+Could you please provide specific keywords related to protein sources, such as 'protein, meat, fish' or 'healthy, snacks, nuts'?
+
+📊 DETAILED SUMMARY FOR QUERY 6:
+============================================================
+   🎯 Query: What protein sources are available in the store?
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 128 characters
+----------------------------------------------------------------------
+
+🔍 TEST 7/26: I need healthy snacks with good nutritional value
+----------------------------------------------------------------------
+📡 Processing response stream...
+Could you please provide specific keywords related to healthy snacks, such as 'healthy, snacks, nuts' or 'fruits, vegetables, whole grains'?
+
+📊 DETAILED SUMMARY FOR QUERY 7:
+============================================================
+   🎯 Query: I need healthy snacks with good nutritional value
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 140 characters
+----------------------------------------------------------------------
+
+🔍 TEST 8/26: Show me healthy nuts and their nutritional benefits
+----------------------------------------------------------------------
+📡 Processing response stream...
+Could you please provide specific keywords related to healthy nuts, such as 'nuts, almonds, walnuts' or 'seeds, chia, flaxseed'?
+
+📊 DETAILED SUMMARY FOR QUERY 8:
+============================================================
+   🎯 Query: Show me healthy nuts and their nutritional benefits
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 128 characters
+----------------------------------------------------------------------
+
+🔍 TEST 9/26: Find organic and natural products
+----------------------------------------------------------------------
+📡 Processing response stream...
+Could you please provide specific keywords related to organic and natural products, such as 'organic, natural, non-GMO' or 'whole foods, plant-based, gluten-free'?
+
+📊 DETAILED SUMMARY FOR QUERY 9:
+============================================================
+   🎯 Query: Find organic and natural products
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 163 characters
+----------------------------------------------------------------------
+
+🔍 TEST 10/26: What healthy breakfast options do you have?
+----------------------------------------------------------------------
+📡 Processing response stream...
+Could you please provide specific keywords related to healthy breakfast options, such as 'healthy, breakfast, oatmeal' or 'whole grains, fruits, yogurt'?
+
+📊 DETAILED SUMMARY FOR QUERY 10:
+============================================================
+   🎯 Query: What healthy breakfast options do you have?
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 153 characters
+----------------------------------------------------------------------
+
+🔍 TEST 11/26: I want low sugar products for diabetics
+----------------------------------------------------------------------
+📡 Processing response stream...
+Could you please provide specific keywords related to low sugar products, such as 'low sugar, diabetic-friendly, no added sugar' or 'natural sweeteners, unsweetened, sugar-free'?
+
+📊 DETAILED SUMMARY FOR QUERY 11:
+============================================================
+   🎯 Query: I want low sugar products for diabetics
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 178 characters
+----------------------------------------------------------------------
+
+🔍 TEST 12/26: Find products rich in vitamins and minerals
+----------------------------------------------------------------------
+📡 Processing response stream...
+Could you please provide specific keywords related to products rich in vitamins and minerals, such as 'vitamins, minerals, antioxidants' or 'fruits, vegetables, whole foods'?
+
+📊 DETAILED SUMMARY FOR QUERY 12:
+============================================================
+   🎯 Query: Find products rich in vitamins and minerals
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 174 characters
+----------------------------------------------------------------------
+
+🔍 TEST 13/26: Show me fiber-rich foods for digestion
+----------------------------------------------------------------------
+📡 Processing response stream...
+Could you please provide specific keywords related to fiber-rich foods, such as 'fiber, digestion, whole grains' or 'fruits, vegetables, legumes'?
+
+📊 DETAILED SUMMARY FOR QUERY 13:
+============================================================
+   🎯 Query: Show me fiber-rich foods for digestion
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 146 characters
+----------------------------------------------------------------------
+
+🔍 TEST 14/26: What products are good for weight loss?
+----------------------------------------------------------------------
+📡 Processing response stream...
+Could you please provide specific keywords related to products good for weight loss, such as 'weight loss, low-calorie, high-protein' or 'healthy snacks, fruits, vegetables'?
+
+📊 DETAILED SUMMARY FOR QUERY 14:
+============================================================
+   🎯 Query: What products are good for weight loss?
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 174 characters
+----------------------------------------------------------------------
+
+🔍 TEST 15/26: I need cooking oils and their nutritional information
+----------------------------------------------------------------------
+📡 Processing response stream...
+Could you please provide specific keywords related to cooking oils, such as 'cooking oils, olive oil, coconut oil' or 'nutritional information, healthy fats, omega-3'?
+
+📊 DETAILED SUMMARY FOR QUERY 15:
+============================================================
+   🎯 Query: I need cooking oils and their nutritional information
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 167 characters
+----------------------------------------------------------------------
+
+🔍 TEST 16/26: Find spices and seasonings available
+----------------------------------------------------------------------
+📡 Processing response stream...
+Could you please provide specific keywords related to spices and seasonings, such as 'spices, seasonings, herbs' or 'salt, pepper, garlic powder'?
+
+📊 DETAILED SUMMARY FOR QUERY 16:
+============================================================
+   🎯 Query: Find spices and seasonings available
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 146 characters
+----------------------------------------------------------------------
+
+🔍 TEST 17/26: What baking ingredients do you have?
+----------------------------------------------------------------------
+📡 Processing response stream...
+Could you please provide specific keywords related to baking ingredients, such as 'baking, flour, sugar' or 'yeast, baking powder, vanilla extract'?
+
+📊 DETAILED SUMMARY FOR QUERY 17:
+============================================================
+   🎯 Query: What baking ingredients do you have?
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 148 characters
+----------------------------------------------------------------------
+
+🔍 TEST 18/26: Find gluten-free products with nutritional info
+----------------------------------------------------------------------
+📡 Processing response stream...
+Could you please provide specific keywords related to gluten-free products, such as 'gluten-free, wheat-free, celiac-friendly' or 'nutritional information, protein, fiber'?
+
+📊 DETAILED SUMMARY FOR QUERY 18:
+============================================================
+   🎯 Query: Find gluten-free products with nutritional info
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 172 characters
+----------------------------------------------------------------------
+
+🔍 TEST 19/26: Show me vegan protein alternatives
+----------------------------------------------------------------------
+📡 Processing response stream...
+Could you please provide specific keywords related to vegan protein alternatives, such as 'vegan protein, plant-based, soy' or 'pea protein, hemp protein, seitan'?
+
+📊 DETAILED SUMMARY FOR QUERY 19:
+============================================================
+   🎯 Query: Show me vegan protein alternatives
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 163 characters
+----------------------------------------------------------------------
+
+🔍 TEST 20/26: What lactose-free dairy products are available?
+----------------------------------------------------------------------
+📡 Processing response stream...
+Could you please provide specific keywords related to lactose-free dairy products, such as 'lactose-free, dairy, milk' or 'cheese, yogurt, butter'?
+
+📊 DETAILED SUMMARY FOR QUERY 20:
+============================================================
+   🎯 Query: What lactose-free dairy products are available?
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 147 characters
+----------------------------------------------------------------------
+
+🔍 TEST 21/26: Show me all products from the meat category
+----------------------------------------------------------------------
+📡 Processing response stream...
+Could you please provide the category ID for the meat category so I can show you all the products available?
+
+📊 DETAILED SUMMARY FOR QUERY 21:
+============================================================
+   🎯 Query: Show me all products from the meat category
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 108 characters
+----------------------------------------------------------------------
+
+🔍 TEST 22/26: What's available in category 3?
+----------------------------------------------------------------------
+📡 Processing response stream...
+Could you please provide the category ID for category 3 so I can show you what's available?
+
+📊 DETAILED SUMMARY FOR QUERY 22:
+============================================================
+   🎯 Query: What's available in category 3?
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 91 characters
+----------------------------------------------------------------------
+
+🔍 TEST 23/26: Give me details about the oils and fats category
+----------------------------------------------------------------------
+📡 Processing response stream...
+Could you please provide the category ID for the oils and fats category so I can give you details about it?
+
+📊 DETAILED SUMMARY FOR QUERY 23:
+============================================================
+   🎯 Query: Give me details about the oils and fats category
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 107 characters
+----------------------------------------------------------------------
+
+🔍 TEST 24/26: I want products for a Mediterranean diet
+----------------------------------------------------------------------
+📡 Processing response stream...
+Could you please provide specific keywords related to a Mediterranean diet, such as 'Mediterranean, olive oil, whole grains' or 'fruits, vegetables, fish'?
+
+📊 DETAILED SUMMARY FOR QUERY 24:
+============================================================
+   🎯 Query: I want products for a Mediterranean diet
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 155 characters
+----------------------------------------------------------------------
+
+🔍 TEST 25/26: Find anti-inflammatory foods with health benefits
+----------------------------------------------------------------------
+📡 Processing response stream...
+Could you please provide specific keywords related to anti-inflammatory foods, such as 'anti-inflammatory, omega-3, turmeric' or 'ginger, berries, leafy greens'?
+
+📊 DETAILED SUMMARY FOR QUERY 25:
+============================================================
+   🎯 Query: Find anti-inflammatory foods with health benefits
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 161 characters
+----------------------------------------------------------------------
+
+🔍 TEST 26/26: What superfoods are available in the store?
+----------------------------------------------------------------------
+📡 Processing response stream...
+Could you please provide specific keywords related to superfoods, such as 'superfoods, antioxidants, berries' or 'nuts, seeds, leafy greens'?
+
+📊 DETAILED SUMMARY FOR QUERY 26:
+============================================================
+   🎯 Query: What superfoods are available in the store?
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 141 characters
+----------------------------------------------------------------------
+
+🏁 FINAL TEST SUMMARY
+================================================================================
+📊 Test Results:
+   ✅ Perfect KB→Lambda workflows: 0/26
+   ⚠️ KB only (no Lambda): 0/26
+   ⚠️ Lambda only (no KB): 2/26
+   ❌ Failed (neither): 24/26
+   💥 Errors: 0/26
+
+📈 Success Rate: 0.0%
+📈 KB Usage Rate: 0.0%
+📈 Lambda Usage Rate: 7.7%
+
+📋 Detailed Results:
+   🔷 Query 1: PARTIAL_LAMBDA_ONLY
+   🔷 Query 2: PARTIAL_LAMBDA_ONLY
+   ❌ Query 3: FAILED
+   ❌ Query 4: FAILED
+   ❌ Query 5: FAILED
+   ❌ Query 6: FAILED
+   ❌ Query 7: FAILED
+   ❌ Query 8: FAILED
+   ❌ Query 9: FAILED
+   ❌ Query 10: FAILED
+   ❌ Query 11: FAILED
+   ❌ Query 12: FAILED
+   ❌ Query 13: FAILED
+   ❌ Query 14: FAILED
+   ❌ Query 15: FAILED
+   ❌ Query 16: FAILED
+   ❌ Query 17: FAILED
+   ❌ Query 18: FAILED
+   ❌ Query 19: FAILED
+   ❌ Query 20: FAILED
+   ❌ Query 21: FAILED
+   ❌ Query 22: FAILED
+   ❌ Query 23: FAILED
+   ❌ Query 24: FAILED
+   ❌ Query 25: FAILED
+   ❌ Query 26: FAILED
+
+💾 Test results saved to: agent_test_results_20251019_002812.txt
+Look for the workflow: 📚 KB Query → 🚀 Lambda Call → 📝 Combined Response

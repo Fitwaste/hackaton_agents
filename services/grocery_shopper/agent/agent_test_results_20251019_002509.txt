@@ -1,0 +1,413 @@
+🧪 ENHANCED AGENT TESTING WITH DETAILED LOGGING
+================================================================================
+📅 Test Date: 2025-10-19 00:25:09
+🤖 Agent ID: QYN1EI0AJJ
+🔗 Alias ID: ILXVGUIVFC
+🆔 Session ID: 4c7f277f-a2aa-4d1f-839a-f5223ad132a7
+📊 Total Queries: 26
+These queries should trigger:
+1. 📚 Knowledge Base retrieval for nutritional/product info
+2. 🚀 Lambda function calls for actual supermarket inventory
+================================================================================
+
+🔍 TEST 1/26: What categories are available in the supermarket?
+----------------------------------------------------------------------
+📡 Processing response stream...
+❌ Error: An error occurred (dependencyFailedException) when calling the InvokeAgent operation: Your request couldn't be completed. Lambda function arn:aws:lambda:eu-west-3:033995042753:function:crawlingSupermarket-r3xb3 encountered a problem while processing request.The error message from the Lambda function is Unhandled. Check the Lambda function log for error details, then try your request again after fixing the error.
+----------------------------------------------------------------------
+
+🔍 TEST 2/26: Can you show me all the main product categories?
+----------------------------------------------------------------------
+📡 Processing response stream...
+❌ Error: An error occurred (dependencyFailedException) when calling the InvokeAgent operation: Your request couldn't be completed. Lambda function arn:aws:lambda:eu-west-3:033995042753:function:crawlingSupermarket-r3xb3 encountered a problem while processing request.The error message from the Lambda function is Unhandled. Check the Lambda function log for error details, then try your request again after fixing the error.
+----------------------------------------------------------------------
+
+🔍 TEST 3/26: I want high protein products for muscle building
+----------------------------------------------------------------------
+📡 Processing response stream...
+❌ Error: An error occurred (dependencyFailedException) when calling the InvokeAgent operation: Your request couldn't be completed. Lambda function arn:aws:lambda:eu-west-3:033995042753:function:crawlingSupermarket-r3xb3 encountered a problem while processing request.The error message from the Lambda function is Unhandled. Check the Lambda function log for error details, then try your request again after fixing the error.
+----------------------------------------------------------------------
+
+🔍 TEST 4/26: Find me protein-rich foods like meat, fish, and eggs
+----------------------------------------------------------------------
+📡 Processing response stream...
+❌ Error: An error occurred (dependencyFailedException) when calling the InvokeAgent operation: Your request couldn't be completed. Lambda function arn:aws:lambda:eu-west-3:033995042753:function:crawlingSupermarket-r3xb3 encountered a problem while processing request.The error message from the Lambda function is Unhandled. Check the Lambda function log for error details, then try your request again after fixing the error.
+----------------------------------------------------------------------
+
+🔍 TEST 5/26: Search for products with high protein content
+----------------------------------------------------------------------
+📡 Processing response stream...
+Sorry, I am unable to assist you with this request.
+
+📊 DETAILED SUMMARY FOR QUERY 5:
+============================================================
+   🎯 Query: Search for products with high protein content
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 51 characters
+----------------------------------------------------------------------
+
+🔍 TEST 6/26: What protein sources are available in the store?
+----------------------------------------------------------------------
+📡 Processing response stream...
+Sorry, I am unable to assist you with this request.
+
+📊 DETAILED SUMMARY FOR QUERY 6:
+============================================================
+   🎯 Query: What protein sources are available in the store?
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 51 characters
+----------------------------------------------------------------------
+
+🔍 TEST 7/26: I need healthy snacks with good nutritional value
+----------------------------------------------------------------------
+📡 Processing response stream...
+Sorry, I am unable to assist you with this request.
+
+📊 DETAILED SUMMARY FOR QUERY 7:
+============================================================
+   🎯 Query: I need healthy snacks with good nutritional value
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 51 characters
+----------------------------------------------------------------------
+
+🔍 TEST 8/26: Show me healthy nuts and their nutritional benefits
+----------------------------------------------------------------------
+📡 Processing response stream...
+Sorry, I am unable to assist you with this request.
+
+📊 DETAILED SUMMARY FOR QUERY 8:
+============================================================
+   🎯 Query: Show me healthy nuts and their nutritional benefits
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 51 characters
+----------------------------------------------------------------------
+
+🔍 TEST 9/26: Find organic and natural products
+----------------------------------------------------------------------
+📡 Processing response stream...
+Sorry, I am unable to assist you with this request.
+
+📊 DETAILED SUMMARY FOR QUERY 9:
+============================================================
+   🎯 Query: Find organic and natural products
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 51 characters
+----------------------------------------------------------------------
+
+🔍 TEST 10/26: What healthy breakfast options do you have?
+----------------------------------------------------------------------
+📡 Processing response stream...
+Sorry, I am unable to assist you with this request.
+
+📊 DETAILED SUMMARY FOR QUERY 10:
+============================================================
+   🎯 Query: What healthy breakfast options do you have?
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 51 characters
+----------------------------------------------------------------------
+
+🔍 TEST 11/26: I want low sugar products for diabetics
+----------------------------------------------------------------------
+📡 Processing response stream...
+Sorry, I am unable to assist you with this request.
+
+📊 DETAILED SUMMARY FOR QUERY 11:
+============================================================
+   🎯 Query: I want low sugar products for diabetics
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 51 characters
+----------------------------------------------------------------------
+
+🔍 TEST 12/26: Find products rich in vitamins and minerals
+----------------------------------------------------------------------
+📡 Processing response stream...
+Sorry, I am unable to assist you with this request.
+
+📊 DETAILED SUMMARY FOR QUERY 12:
+============================================================
+   🎯 Query: Find products rich in vitamins and minerals
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 51 characters
+----------------------------------------------------------------------
+
+🔍 TEST 13/26: Show me fiber-rich foods for digestion
+----------------------------------------------------------------------
+📡 Processing response stream...
+Sorry, I am unable to assist you with this request.
+
+📊 DETAILED SUMMARY FOR QUERY 13:
+============================================================
+   🎯 Query: Show me fiber-rich foods for digestion
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 51 characters
+----------------------------------------------------------------------
+
+🔍 TEST 14/26: What products are good for weight loss?
+----------------------------------------------------------------------
+📡 Processing response stream...
+Sorry, I am unable to assist you with this request.
+
+📊 DETAILED SUMMARY FOR QUERY 14:
+============================================================
+   🎯 Query: What products are good for weight loss?
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 51 characters
+----------------------------------------------------------------------
+
+🔍 TEST 15/26: I need cooking oils and their nutritional information
+----------------------------------------------------------------------
+📡 Processing response stream...
+Sorry, I am unable to assist you with this request.
+
+📊 DETAILED SUMMARY FOR QUERY 15:
+============================================================
+   🎯 Query: I need cooking oils and their nutritional information
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 51 characters
+----------------------------------------------------------------------
+
+🔍 TEST 16/26: Find spices and seasonings available
+----------------------------------------------------------------------
+📡 Processing response stream...
+Sorry, I am unable to assist you with this request.
+
+📊 DETAILED SUMMARY FOR QUERY 16:
+============================================================
+   🎯 Query: Find spices and seasonings available
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 51 characters
+----------------------------------------------------------------------
+
+🔍 TEST 17/26: What baking ingredients do you have?
+----------------------------------------------------------------------
+📡 Processing response stream...
+Sorry, I am unable to assist you with this request.
+
+📊 DETAILED SUMMARY FOR QUERY 17:
+============================================================
+   🎯 Query: What baking ingredients do you have?
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 51 characters
+----------------------------------------------------------------------
+
+🔍 TEST 18/26: Find gluten-free products with nutritional info
+----------------------------------------------------------------------
+📡 Processing response stream...
+Sorry, I am unable to assist you with this request.
+
+📊 DETAILED SUMMARY FOR QUERY 18:
+============================================================
+   🎯 Query: Find gluten-free products with nutritional info
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 51 characters
+----------------------------------------------------------------------
+
+🔍 TEST 19/26: Show me vegan protein alternatives
+----------------------------------------------------------------------
+📡 Processing response stream...
+Sorry, I am unable to assist you with this request.
+
+📊 DETAILED SUMMARY FOR QUERY 19:
+============================================================
+   🎯 Query: Show me vegan protein alternatives
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 51 characters
+----------------------------------------------------------------------
+
+🔍 TEST 20/26: What lactose-free dairy products are available?
+----------------------------------------------------------------------
+📡 Processing response stream...
+Sorry, I am unable to assist you with this request.
+
+📊 DETAILED SUMMARY FOR QUERY 20:
+============================================================
+   🎯 Query: What lactose-free dairy products are available?
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 51 characters
+----------------------------------------------------------------------
+
+🔍 TEST 21/26: Show me all products from the meat category
+----------------------------------------------------------------------
+📡 Processing response stream...
+Sorry, I am unable to assist you with this request.
+
+📊 DETAILED SUMMARY FOR QUERY 21:
+============================================================
+   🎯 Query: Show me all products from the meat category
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 51 characters
+----------------------------------------------------------------------
+
+🔍 TEST 22/26: What's available in category 3?
+----------------------------------------------------------------------
+📡 Processing response stream...
+Sorry, I am unable to assist you with this request.
+
+📊 DETAILED SUMMARY FOR QUERY 22:
+============================================================
+   🎯 Query: What's available in category 3?
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 51 characters
+----------------------------------------------------------------------
+
+🔍 TEST 23/26: Give me details about the oils and fats category
+----------------------------------------------------------------------
+📡 Processing response stream...
+Sorry, I am unable to assist you with this request.
+
+📊 DETAILED SUMMARY FOR QUERY 23:
+============================================================
+   🎯 Query: Give me details about the oils and fats category
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 51 characters
+----------------------------------------------------------------------
+
+🔍 TEST 24/26: I want products for a Mediterranean diet
+----------------------------------------------------------------------
+📡 Processing response stream...
+Sorry, I am unable to assist you with this request.
+
+📊 DETAILED SUMMARY FOR QUERY 24:
+============================================================
+   🎯 Query: I want products for a Mediterranean diet
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 51 characters
+----------------------------------------------------------------------
+
+🔍 TEST 25/26: Find anti-inflammatory foods with health benefits
+----------------------------------------------------------------------
+📡 Processing response stream...
+Sorry, I am unable to assist you with this request.
+
+📊 DETAILED SUMMARY FOR QUERY 25:
+============================================================
+   🎯 Query: Find anti-inflammatory foods with health benefits
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 51 characters
+----------------------------------------------------------------------
+
+🔍 TEST 26/26: What superfoods are available in the store?
+----------------------------------------------------------------------
+📡 Processing response stream...
+Sorry, I am unable to assist you with this request.
+
+📊 DETAILED SUMMARY FOR QUERY 26:
+============================================================
+   🎯 Query: What superfoods are available in the store?
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ❌ NO
+   📊 Action Group Invocations: 0
+   ❌ FAILED: Neither KB nor Lambda used
+   📝 Agent Response Length: 51 characters
+----------------------------------------------------------------------
+
+🏁 FINAL TEST SUMMARY
+================================================================================
+📊 Test Results:
+   ✅ Perfect KB→Lambda workflows: 0/26
+   ⚠️ KB only (no Lambda): 0/26
+   ⚠️ Lambda only (no KB): 0/26
+   ❌ Failed (neither): 26/26
+   💥 Errors: 4/26
+
+📈 Success Rate: 0.0%
+📈 KB Usage Rate: 0.0%
+📈 Lambda Usage Rate: 0.0%
+
+📋 Detailed Results:
+   ❌ Query 1: FAILED
+      ❌ Error: An error occurred (dependencyFailedException) when calling the InvokeAgent operation: Your request couldn't be completed. Lambda function arn:aws:lambda:eu-west-3:033995042753:function:crawlingSupermarket-r3xb3 encountered a problem while processing request.The error message from the Lambda function is Unhandled. Check the Lambda function log for error details, then try your request again after fixing the error.
+   ❌ Query 2: FAILED
+      ❌ Error: An error occurred (dependencyFailedException) when calling the InvokeAgent operation: Your request couldn't be completed. Lambda function arn:aws:lambda:eu-west-3:033995042753:function:crawlingSupermarket-r3xb3 encountered a problem while processing request.The error message from the Lambda function is Unhandled. Check the Lambda function log for error details, then try your request again after fixing the error.
+   ❌ Query 3: FAILED
+      ❌ Error: An error occurred (dependencyFailedException) when calling the InvokeAgent operation: Your request couldn't be completed. Lambda function arn:aws:lambda:eu-west-3:033995042753:function:crawlingSupermarket-r3xb3 encountered a problem while processing request.The error message from the Lambda function is Unhandled. Check the Lambda function log for error details, then try your request again after fixing the error.
+   ❌ Query 4: FAILED
+      ❌ Error: An error occurred (dependencyFailedException) when calling the InvokeAgent operation: Your request couldn't be completed. Lambda function arn:aws:lambda:eu-west-3:033995042753:function:crawlingSupermarket-r3xb3 encountered a problem while processing request.The error message from the Lambda function is Unhandled. Check the Lambda function log for error details, then try your request again after fixing the error.
+   ❌ Query 5: FAILED
+   ❌ Query 6: FAILED
+   ❌ Query 7: FAILED
+   ❌ Query 8: FAILED
+   ❌ Query 9: FAILED
+   ❌ Query 10: FAILED
+   ❌ Query 11: FAILED
+   ❌ Query 12: FAILED
+   ❌ Query 13: FAILED
+   ❌ Query 14: FAILED
+   ❌ Query 15: FAILED
+   ❌ Query 16: FAILED
+   ❌ Query 17: FAILED
+   ❌ Query 18: FAILED
+   ❌ Query 19: FAILED
+   ❌ Query 20: FAILED
+   ❌ Query 21: FAILED
+   ❌ Query 22: FAILED
+   ❌ Query 23: FAILED
+   ❌ Query 24: FAILED
+   ❌ Query 25: FAILED
+   ❌ Query 26: FAILED
+
+💾 Test results saved to: agent_test_results_20251019_002509.txt
+Look for the workflow: 📚 KB Query → 🚀 Lambda Call → 📝 Combined Response
