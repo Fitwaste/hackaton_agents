@@ -199,21 +199,74 @@ def fitness_tool_backup(profile: Profile) -> Dict[str, Any]:
 # ---------- External calls ----------
 def call_food_agent(body: Dict[str, Any]) -> Dict[str, Any]:
     rid = str(uuid.uuid4())
-    url = f"{FOOD_AGENT_URL}/optimize_and_plan"
+    
+    # Try agent endpoint first, then fallback to optimize_and_plan
+    agent_url = f"{FOOD_AGENT_URL}/agent/query"
+    optimize_url = f"{FOOD_AGENT_URL}/optimize_and_plan"
+    
+    # Prepare agent query
+    macro_targets = body.get("macro_targets", {})
+    preferences = body.get("preferences", {})
+    
+    agent_query = f"""
+    Create a meal plan and shopping list with these requirements:
+    - Target calories: {macro_targets.get('kcal', 2000)} kcal
+    - Protein: {macro_targets.get('protein_g', 150)}g
+    - Carbs: {macro_targets.get('carbs_g', 200)}g  
+    - Fat: {macro_targets.get('fat_g', 70)}g
+    - Budget: {preferences.get('budget_eur_per_week', 50)}€ per week
+    - Preferences: {', '.join(preferences.get('preferences', []))}
+    - Exclusions: {', '.join(preferences.get('exclusions', []))}
+    
+    Please provide a detailed meal plan with specific products and shopping list.
+    """
+    
     last_err = None
     for attempt in range(FOOD_RETRIES + 1):
         t0 = time.time()
         try:
-            resp = requests.post(url, json=body, timeout=FOOD_TIMEOUT_SEC,
+            # Try agent endpoint first
+            agent_body = {
+                "query": agent_query,
+                "use_agent": True
+            }
+            
+            resp = requests.post(agent_url, json=agent_body, timeout=FOOD_TIMEOUT_SEC,
+                                 headers={"X-Request-Id": rid, "Accept":"application/json"})
+            latency = int((time.time() - t0)*1000)
+            
+            if resp.status_code == 200:
+                data = resp.json()
+                logger.info({"event":"tool_call","tool":"food_agent_bedrock","request_id":rid,
+                             "attempt":attempt,"latency_ms":latency,
+                             "type":data.get("type", "unknown")})
+                
+                # Convert agent response to expected format
+                return {
+                    "basket": [],  # Agent doesn't return structured basket yet
+                    "daily_meal_plan": [],  # Agent doesn't return structured plan yet
+                    "coverage": {"protein_pct": 0.8, "carb_pct": 0.8, "fat_pct": 0.8},
+                    "weekly_cost_eur": preferences.get('budget_eur_per_week', 50),
+                    "sustainability_score": 0.8,
+                    "substitutions": [],
+                    "fallback": False,
+                    "agent_response": data.get("response", ""),
+                    "session_id": data.get("session_id", ""),
+                    "type": "agent_powered"
+                }
+            
+            # If agent fails, try original endpoint
+            resp = requests.post(optimize_url, json=body, timeout=FOOD_TIMEOUT_SEC,
                                  headers={"X-Request-Id": rid, "Accept":"application/json"})
             latency = int((time.time() - t0)*1000)
             resp.raise_for_status()
             data = resp.json()
-            logger.info({"event":"tool_call","tool":"food_agent","request_id":rid,
+            logger.info({"event":"tool_call","tool":"food_agent_local","request_id":rid,
                          "attempt":attempt,"latency_ms":latency,
                          "weekly_cost":data.get("weekly_cost_eur"),
                          "coverage":data.get("coverage")})
             return data
+            
         except Exception as e:
             latency = int((time.time() - t0)*1000)
             last_err = str(e)

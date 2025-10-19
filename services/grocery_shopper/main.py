@@ -2,10 +2,79 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from typing import List, Dict, Any, Optional
-import os, json, re, random, statistics
+import os, json, re, random, statistics, uuid
 import pandas as pd
 from datetime import datetime, timedelta
 from services.grocery_shopper import settings
+
+# Import Bedrock agent utilities
+try:
+    from services.grocery_shopper.agent.util import invoke_agent
+    import boto3
+    BEDROCK_AVAILABLE = True
+except ImportError:
+    BEDROCK_AVAILABLE = False
+
+
+# ----------------- Bedrock Agent Configuration -----------------
+AGENT_ID = 'QYN1EI0AJJ'
+AGENT_ALIAS_ID = 'X7SZ6FAGXS'
+AWS_REGION = 'eu-west-3'
+AWS_PROFILE = 'myprofile'
+
+def get_bedrock_session():
+    """Get Bedrock session with proper profile"""
+    try:
+        return boto3.Session(profile_name=AWS_PROFILE)
+    except Exception:
+        # Fallback to default session
+        return boto3.Session()
+
+def invoke_bedrock_agent(query: str, session_id: Optional[str] = None) -> Dict[str, Any]:
+    """Invoke the Bedrock agent with a query"""
+    if not BEDROCK_AVAILABLE:
+        raise HTTPException(status_code=503, detail="Bedrock agent not available")
+    
+    if not session_id:
+        session_id = str(uuid.uuid4())
+    
+    try:
+        session = get_bedrock_session()
+        
+        # Capture agent response
+        agent_response = ""
+        traces = []
+        
+        # Create a custom version of invoke_agent that returns the response
+        bedrock_agent_runtime = session.client(service_name='bedrock-agent-runtime', region_name=AWS_REGION)
+        
+        response = bedrock_agent_runtime.invoke_agent(
+            agentId=AGENT_ID,
+            agentAliasId=AGENT_ALIAS_ID,
+            sessionId=session_id,
+            inputText=query,
+            endSession=False,
+            enableTrace=True
+        )
+        
+        event_stream = response["completion"]
+        
+        for event in event_stream:
+            if 'chunk' in event:
+                chunk_text = event['chunk'].get('bytes', b'').decode('utf-8')
+                agent_response += chunk_text
+            elif 'trace' in event:
+                traces.append(event['trace'])
+        
+        return {
+            "response": agent_response.strip(),
+            "session_id": session_id,
+            "traces": traces,
+            "status": "success"
+        }
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error invoking Bedrock agent: {str(e)}")
 
 
 # ----------------- Data Loaders (local o S3) -----------------
@@ -238,13 +307,84 @@ class SearchRequest(BaseModel):
     exclusions: List[str] = []
     max_results: int = 20
 
+class AgentQueryRequest(BaseModel):
+    query: str
+    session_id: Optional[str] = None
+    use_agent: bool = True  # Flag to choose between agent and local processing
+
+class AgentSessionRequest(BaseModel):
+    session_id: str
+    query: str
+
 
 # ----------------- FastAPI App -----------------
 app = FastAPI(title="Grocery Shopper (RAG + Optimization)")
 
 @app.get("/healthz")
 def healthz():
-    return {"status": "ok", "service": "grocery_shopper"}
+    return {"status": "ok", "service": "grocery_shopper", "bedrock_available": BEDROCK_AVAILABLE}
+
+@app.post("/agent/query")
+def agent_query(req: AgentQueryRequest):
+    """Query the Bedrock agent with grocery shopping questions"""
+    try:
+        if req.use_agent and BEDROCK_AVAILABLE:
+            result = invoke_bedrock_agent(req.query, req.session_id)
+            return {
+                "type": "agent_response",
+                "response": result["response"],
+                "session_id": result["session_id"],
+                "query": req.query,
+                "traces_count": len(result.get("traces", [])),
+                "agent_id": AGENT_ID
+            }
+        else:
+            # Fallback to local search
+            products = search_products(req.query, [], [], max_results=5)
+            return {
+                "type": "local_fallback",
+                "response": f"Found {len(products)} products locally. Top result: {products[0]['name'] if products else 'No products found'}",
+                "session_id": req.session_id or str(uuid.uuid4()),
+                "query": req.query,
+                "products": products[:3]  # Return top 3 for reference
+            }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error processing query: {str(e)}")
+
+@app.post("/agent/session_query")
+def agent_session_query(req: AgentSessionRequest):
+    """Continue a conversation with the Bedrock agent using existing session"""
+    try:
+        if not BEDROCK_AVAILABLE:
+            raise HTTPException(status_code=503, detail="Bedrock agent not available")
+            
+        result = invoke_bedrock_agent(req.query, req.session_id)
+        return {
+            "response": result["response"],
+            "session_id": result["session_id"],
+            "query": req.query,
+            "continued_session": True
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error in session query: {str(e)}")
+
+@app.get("/agent/info")
+def agent_info():
+    """Get information about the Bedrock agent configuration"""
+    return {
+        "bedrock_available": BEDROCK_AVAILABLE,
+        "agent_id": AGENT_ID if BEDROCK_AVAILABLE else None,
+        "agent_alias_id": AGENT_ALIAS_ID if BEDROCK_AVAILABLE else None,
+        "region": AWS_REGION,
+        "profile": AWS_PROFILE,
+        "capabilities": [
+            "Grocery product search",
+            "Nutritional information",
+            "Meal planning suggestions",
+            "Shopping list optimization",
+            "Dietary preference filtering"
+        ] if BEDROCK_AVAILABLE else ["Local product search only"]
+    }
 
 @app.post("/search_products")
 def search_products_endpoint(req: SearchRequest):
@@ -261,9 +401,38 @@ def search_products_endpoint(req: SearchRequest):
 
 @app.post("/optimize_and_plan")
 def optimize_and_plan(req: OptimizeRequest):
-    """Optimiza y crea plan de compras y comidas"""
+    """Optimiza y crea plan de compras y comidas - can use agent or local processing"""
     try:
-        # Buscar productos relevantes
+        # Try agent first if available
+        if BEDROCK_AVAILABLE:
+            agent_query = f"""
+            Create a meal plan and shopping list with these requirements:
+            - Target calories: {req.macro_targets.kcal} kcal
+            - Protein: {req.macro_targets.protein_g}g
+            - Carbs: {req.macro_targets.carbs_g}g  
+            - Fat: {req.macro_targets.fat_g}g
+            - Budget: {req.preferences.budget_eur_per_week}€ per week
+            - Preferences: {', '.join(req.preferences.preferences)}
+            - Exclusions: {', '.join(req.preferences.exclusions)}
+            - Additional query: {req.query or 'healthy meal planning'}
+            
+            Please provide a detailed meal plan with specific products and shopping list.
+            """
+            
+            try:
+                agent_result = invoke_bedrock_agent(agent_query)
+                return {
+                    "type": "agent_optimized",
+                    "agent_response": agent_result["response"],
+                    "session_id": agent_result["session_id"],
+                    "macro_targets": req.macro_targets.dict(),
+                    "preferences": req.preferences.dict(),
+                    "fallback": False
+                }
+            except Exception as agent_error:
+                print(f"Agent failed, falling back to local: {agent_error}")
+        
+        # Fallback to local optimization
         search_query = req.query or " ".join(req.preferences.preferences)
         if not search_query:
             search_query = "alimentación saludable"
@@ -275,13 +444,14 @@ def optimize_and_plan(req: OptimizeRequest):
             max_results=50
         )
         
-        # Optimizar selección
+        # Local optimization
         optimization_result = optimize_meal_plan(
             products,
             req.macro_targets.dict(),
             req.preferences.budget_eur_per_week
         )
         
+        optimization_result["type"] = "local_optimized"
         return optimization_result
         
     except Exception as e:

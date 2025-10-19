@@ -1,0 +1,12 @@
+{
+  "deployment_timestamp": "2025-10-19T17:18:38+02:00",
+  "agent_name": "groceryshopper4",
+  "agent_id": "6I6CSXPEJV",
+  "agent_alias_id": "HNUKH0J6SJ",
+  "alias_name": "groceryshopper4_primary",
+  "knowledge_base_id": "JB9WWPQ8BP",
+  "region": "eu-west-3",
+  "foundation_model": "anthropic.claude-3-haiku-20240307-v1:0",
+  "status": "SUCCESS",
+  "deployment_method": "parameterized_script"
+}
