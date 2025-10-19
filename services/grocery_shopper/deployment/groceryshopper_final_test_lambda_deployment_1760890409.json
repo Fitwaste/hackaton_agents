@@ -1,0 +1,15 @@
+{
+  "deployment_timestamp": "2025-10-19T18:13:29+02:00",
+  "agent_name": "groceryshopper_final_test",
+  "agent_id": "BEXGDH6ITA",
+  "agent_alias_id": "DIG52JJQOQ",
+  "alias_name": "groceryshopper_final_test_primary",
+  "knowledge_base_id": "JB9WWPQ8BP",
+  "action_group_id": "MPAZLYWFPN",
+  "lambda_function_arn": "arn:aws:lambda:eu-west-3:033995042753:function:crawlingSupermarket-r3xb3",
+  "region": "eu-west-3",
+  "foundation_model": "anthropic.claude-3-haiku-20240307-v1:0",
+  "status": "SUCCESS",
+  "deployment_method": "enhanced_with_lambda",
+  "capabilities": ["knowledge_base", "lambda_action_groups"]
+}

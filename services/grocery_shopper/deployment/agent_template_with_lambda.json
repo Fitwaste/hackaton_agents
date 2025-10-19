@@ -1,0 +1,280 @@
+{
+  "metadata": {
+    "template_version": "2.0_with_lambda_action",
+    "created": "2025-10-19",
+    "purpose": "Production template for grocery shopping agents with knowledge base AND Lambda action groups",
+    "knowledge_base_required": true,
+    "action_groups_required": true,
+    "foundation_model": "anthropic.claude-3-haiku-20240307-v1:0"
+  },
+  "agent_config": {
+    "name": "PLACEHOLDER_AGENT_NAME",
+    "description": "Expert grocery shopping assistant that helps customers find products using both knowledge base and real-time product search via Mercadona API",
+    "foundation_model": "anthropic.claude-3-haiku-20240307-v1:0",
+    "instructions": "You are a Spanish grocery shopping assistant with access to both a Knowledge Base and real-time product search.\n\n**YOUR TOOLS:**\n1. **Knowledge Base (KB)**: Contains nutritional information, health benefits, and general product categories\n2. **Real-time Product Search**: Live access to current Mercadona products with prices and availability\n\n**YOUR WORKFLOW:**\n\n**STEP 1: Always start with Knowledge Base search**\n- Search KB for nutritional info, health benefits, or general category information\n- Use this to understand what the customer needs\n\n**STEP 2: Use Real-time Product Search for specific products**\n- Use `search_products` to find current products with prices\n- Use `list_categories` to show available product categories\n- Use `get_products` to get products from specific categories\n\n**STEP 3: Combine both sources in your response**\n- Present nutritional info from KB\n- Show current products and prices from real-time search\n- Make specific recommendations based on both sources\n\n**EXAMPLES:**\n- Customer: \"¿Qué productos con proteína tienes?\"\n- YOU: Search KB for protein info, then search_products with keywords=\"proteína,carne,pollo,atún\"\n\n- Customer: \"Quiero algo saludable para desayunar\"\n- YOU: Search KB for breakfast nutrition, then search_products with keywords=\"desayuno,cereales,yogur\"\n\n**RULES:**\n- Always respond in Spanish\n- Show current prices when available\n- Include expiration dates when provided\n- Combine nutritional knowledge with current product availability\n- If real-time search fails, fall back to knowledge base information",
+    "idle_session_ttl_in_seconds": 600,
+    "role_arn": "arn:aws:iam::033995042753:role/service-role/AmazonBedrockExecutionRoleForAgents_LG146JUTS1Q"
+  },
+  "knowledge_base": {
+    "knowledge_base_id": "JB9WWPQ8BP",
+    "knowledge_base_name": "food_products",
+    "description": "Search this Knowledge Base for nutritional information and general product knowledge",
+    "knowledge_base_state": "ENABLED",
+    "required": true
+  },
+  "action_groups": [
+    {
+      "action_group_name": "mercadona_product_search",
+      "description": "Real-time product search and category listing from Mercadona API",
+      "action_group_state": "ENABLED",
+      "lambda_function_arn": "PLACEHOLDER_LAMBDA_ARN",
+      "api_schema": {
+        "openapi": "3.0.0",
+        "info": {
+          "title": "Mercadona Product Search API",
+          "version": "1.0.0",
+          "description": "API for searching products and categories in Mercadona supermarket"
+        },
+        "paths": {
+          "/search_products": {
+            "post": {
+              "summary": "Search for products by keywords",
+              "description": "Search for products using keywords. Returns products with prices, descriptions, and expiration dates.",
+              "operationId": "search_products",
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "operation_hint": {
+                          "type": "string",
+                          "enum": ["search_products"],
+                          "description": "Must be 'search_products'"
+                        },
+                        "keywords": {
+                          "type": "string",
+                          "description": "Comma-separated keywords to search for (e.g., 'pollo,proteína,carne')"
+                        },
+                        "max_results": {
+                          "type": "integer",
+                          "default": 10,
+                          "description": "Maximum number of products to return"
+                        }
+                      },
+                      "required": ["operation_hint", "keywords"]
+                    }
+                  }
+                }
+              },
+              "responses": {
+                "200": {
+                  "description": "List of matching products",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "properties": {
+                          "action_performed": {
+                            "type": "string"
+                          },
+                          "data": {
+                            "type": "object",
+                            "properties": {
+                              "products": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {"type": "string"},
+                                    "name": {"type": "string"},
+                                    "subcategory": {"type": "string"},
+                                    "price": {
+                                      "type": "object",
+                                      "properties": {
+                                        "unit_price": {"type": "string"},
+                                        "reference_price": {"type": "string"},
+                                        "reference_format": {"type": "string"}
+                                      }
+                                    },
+                                    "packaging": {"type": "string"},
+                                    "expiration_date": {"type": "string"},
+                                    "thumbnail": {"type": "string"}
+                                  }
+                                }
+                              },
+                              "total_products": {"type": "integer"}
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "/list_categories": {
+            "post": {
+              "summary": "List all product categories",
+              "description": "Get all available product categories from Mercadona",
+              "operationId": "list_categories",
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "operation_hint": {
+                          "type": "string",
+                          "enum": ["list_categories"],
+                          "description": "Must be 'list_categories'"
+                        }
+                      },
+                      "required": ["operation_hint"]
+                    }
+                  }
+                }
+              },
+              "responses": {
+                "200": {
+                  "description": "List of product categories",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "properties": {
+                          "action_performed": {"type": "string"},
+                          "data": {
+                            "type": "object",
+                            "properties": {
+                              "categories": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {"type": "integer"},
+                                    "name": {"type": "string"},
+                                    "order": {"type": "integer"},
+                                    "categories": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {"type": "integer"},
+                                          "name": {"type": "string"}
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "total_categories": {"type": "integer"}
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "/get_products": {
+            "post": {
+              "summary": "Get products from a specific category",
+              "description": "Retrieve all products from a specific category ID",
+              "operationId": "get_products",
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "operation_hint": {
+                          "type": "string",
+                          "enum": ["get_products"],
+                          "description": "Must be 'get_products'"
+                        },
+                        "category_id": {
+                          "type": "string",
+                          "description": "ID of the category to get products from"
+                        },
+                        "max_results": {
+                          "type": "integer",
+                          "default": 10,
+                          "description": "Maximum number of products to return"
+                        }
+                      },
+                      "required": ["operation_hint", "category_id"]
+                    }
+                  }
+                }
+              },
+              "responses": {
+                "200": {
+                  "description": "Products from the specified category",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "properties": {
+                          "action_performed": {"type": "string"},
+                          "data": {
+                            "type": "object",
+                            "properties": {
+                              "category": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {"type": "string"},
+                                  "name": {"type": "string"}
+                                }
+                              },
+                              "products": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {"type": "string"},
+                                    "name": {"type": "string"},
+                                    "subcategory": {"type": "string"},
+                                    "price": {
+                                      "type": "object",
+                                      "properties": {
+                                        "unit_price": {"type": "string"},
+                                        "reference_price": {"type": "string"},
+                                        "reference_format": {"type": "string"}
+                                      }
+                                    },
+                                    "packaging": {"type": "string"},
+                                    "expiration_date": {"type": "string"},
+                                    "thumbnail": {"type": "string"}
+                                  }
+                                }
+                              },
+                              "total_products": {"type": "integer"}
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "deployment_config": {
+    "region": "eu-west-3",
+    "aws_profile": "myprofile",
+    "alias_suffix": "_primary",
+    "wait_timeout_agent": 300,
+    "wait_timeout_alias": 120
+  }
+}
