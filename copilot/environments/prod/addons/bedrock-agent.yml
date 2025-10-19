@@ -1,0 +1,255 @@
+# Copilot Addon for Bedrock Agent and Knowledge Base
+# File: copilot/environments/prod/addons/bedrock-agent.yml
+
+Parameters:
+  App:
+    Type: String
+    Description: Your application's name.
+  Env:
+    Type: String
+    Description: The environment name your service, frontend service, is being deployed to.
+
+Resources:
+  # S3 Bucket for Knowledge Base Data
+  GroceryKnowledgeBaseBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub ${App}-${Env}-grocery-knowledge-base
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      VersioningConfiguration:
+        Status: Enabled
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+  # IAM Role for Bedrock Knowledge Base
+  BedrockKnowledgeBaseRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub ${App}-${Env}-bedrock-kb-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: bedrock.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+      Policies:
+        - PolicyName: S3AccessPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:ListBucket
+                Resource:
+                  - !GetAtt GroceryKnowledgeBaseBucket.Arn
+                  - !Sub "${GroceryKnowledgeBaseBucket.Arn}/*"
+        - PolicyName: BedrockFoundationModelPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - bedrock:InvokeModel
+                Resource: 
+                  - !Sub "arn:aws:bedrock:${AWS::Region}::foundation-model/amazon.titan-embed-text-v1"
+                  - !Sub "arn:aws:bedrock:${AWS::Region}::foundation-model/amazon.titan-embed-text-v2:0"
+
+  # IAM Role for Bedrock Agent
+  BedrockAgentRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub ${App}-${Env}-bedrock-agent-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: bedrock.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+      Policies:
+        - PolicyName: BedrockFoundationModelPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - bedrock:InvokeModel
+                Resource: 
+                  - !Sub "arn:aws:bedrock:${AWS::Region}::foundation-model/anthropic.claude-3-sonnet-20240229-v1:0"
+                  - !Sub "arn:aws:bedrock:${AWS::Region}::foundation-model/amazon.nova-lite-v1:0"
+        - PolicyName: BedrockKnowledgeBasePolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - bedrock:Retrieve
+                  - bedrock:RetrieveAndGenerate
+                Resource: !Sub "arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:knowledge-base/*"
+
+  # Lambda Function to Upload Data to S3
+  UploadDataFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub ${App}-${Env}-upload-grocery-data
+      Runtime: python3.11
+      Handler: index.handler
+      Role: !GetAtt UploadDataRole.Arn
+      Timeout: 300
+      Code:
+        ZipFile: |
+          import boto3
+          import json
+          import urllib3
+          import os
+          
+          def handler(event, context):
+              try:
+                  s3 = boto3.client('s3')
+                  bucket_name = event['BucketName']
+                  
+                  # Sample JSONL data for knowledge base
+                  sample_data = [
+                      {
+                          "id": "supermarket_es_1",
+                          "text": "Producto: carrefour-es | Category: el_mercado_panaderia_bolleria_y_pasteleria_bolleria_tradicional | Name: Croissant de mantequilla Carrefour 8 ud | Price: 2.3 | Reference Price: 0.29 | Reference Unit: ud | Insert Date: 2021-02-02 12:00:00",
+                          "metadata": {
+                              "source": "spanish_supermarket_dataset",
+                              "product_name": "carrefour-es",
+                              "category": "grocery",
+                              "language": "es",
+                              "dataset": "Data-Market/productos-de-supermercados"
+                          }
+                      },
+                      {
+                          "id": "supermarket_es_2", 
+                          "text": "Producto: mercadona-es | Category: zumos_fruta_variada | Name: Zumo tropical Hacendado | Description: Brick | Price: 0.9 | Reference Price: 0.9 | Reference Unit: L | Insert Date: 2020-12-02 12:00:00",
+                          "metadata": {
+                              "source": "spanish_supermarket_dataset",
+                              "product_name": "mercadona-es",
+                              "category": "grocery", 
+                              "language": "es",
+                              "dataset": "Data-Market/productos-de-supermercados"
+                          }
+                      }
+                  ]
+                  
+                  # Convert to JSONL format
+                  jsonl_content = '\n'.join([json.dumps(item) for item in sample_data])
+                  
+                  # Upload to S3
+                  s3.put_object(
+                      Bucket=bucket_name,
+                      Key='grocery-data/products.jsonl',
+                      Body=jsonl_content.encode('utf-8'),
+                      ContentType='application/jsonl'
+                  )
+                  
+                  return {
+                      'statusCode': 200,
+                      'body': json.dumps({
+                          'message': 'Data uploaded successfully',
+                          'bucket': bucket_name,
+                          'key': 'grocery-data/products.jsonl'
+                      })
+                  }
+                  
+              except Exception as e:
+                  print(f"Error: {str(e)}")
+                  return {
+                      'statusCode': 500,
+                      'body': json.dumps({'error': str(e)})
+                  }
+
+  # IAM Role for Upload Lambda
+  UploadDataRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: S3UploadPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:PutObject
+                  - s3:PutObjectAcl
+                Resource: !Sub "${GroceryKnowledgeBaseBucket.Arn}/*"
+
+  # Custom Resource to Trigger Data Upload
+  TriggerDataUpload:
+    Type: AWS::CloudFormation::CustomResource
+    Properties:
+      ServiceToken: !GetAtt UploadDataFunction.Arn
+      BucketName: !Ref GroceryKnowledgeBaseBucket
+
+  # SSM Parameters for configuration
+  AgentBucketParameter:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: !Sub /copilot/${App}/${Env}/secrets/GROCERY_KNOWLEDGE_BASE_BUCKET
+      Type: String
+      Value: !Ref GroceryKnowledgeBaseBucket
+      Description: S3 bucket for Bedrock Knowledge Base data
+
+  BedrockKnowledgeBaseRoleParameter:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: !Sub /copilot/${App}/${Env}/secrets/BEDROCK_KB_ROLE_ARN
+      Type: String
+      Value: !GetAtt BedrockKnowledgeBaseRole.Arn
+      Description: IAM Role ARN for Bedrock Knowledge Base
+
+  BedrockAgentRoleParameter:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: !Sub /copilot/${App}/${Env}/secrets/BEDROCK_AGENT_ROLE_ARN
+      Type: String
+      Value: !GetAtt BedrockAgentRole.Arn
+      Description: IAM Role ARN for Bedrock Agent
+
+Outputs:
+  GroceryKnowledgeBaseBucket:
+    Description: S3 bucket for Knowledge Base data
+    Value: !Ref GroceryKnowledgeBaseBucket
+    Export:
+      Name: !Sub ${App}-${Env}-GroceryKnowledgeBaseBucket
+
+  BedrockKnowledgeBaseRoleArn:
+    Description: IAM Role ARN for Bedrock Knowledge Base
+    Value: !GetAtt BedrockKnowledgeBaseRole.Arn
+    Export:
+      Name: !Sub ${App}-${Env}-BedrockKnowledgeBaseRoleArn
+
+  BedrockAgentRoleArn:
+    Description: IAM Role ARN for Bedrock Agent
+    Value: !GetAtt BedrockAgentRole.Arn
+    Export:
+      Name: !Sub ${App}-${Env}-BedrockAgentRoleArn
+
+  DataUploadStatus:
+    Description: Status of data upload to S3
+    Value: !Ref TriggerDataUpload
