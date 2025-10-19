@@ -3,14 +3,25 @@ type: Backend Service
 
 image:
   build: ./services/grocery_shopper/Dockerfile
-port: 8001
+
+http:
+  path: '/'
+  healthcheck: '/healthz'
 
 cpu: 256
 memory: 512
 
-healthcheck:
-  path: /healthz
-  port: 8001
-  healthy_threshold: 2
-  interval: 10s
-  timeout: 5s
+variables:
+  AWS_REGION: "eu-west-1"
+  DEFAULT_BUDGET_EUR_PER_WEEK: "45"
+  DEFAULT_CITY: "Barcelona"
+  NUTRITION_WEIGHT: "0.4"
+  PRICE_WEIGHT: "0.3"
+  EXPIRY_WEIGHT: "0.3"
+  LOG_LEVEL: "INFO"
+  RANDOM_SEED: "42"
+
+# Uncomment to use S3 for data storage
+# secrets:
+#   PRODUCTS_BUCKET: /copilot/${COPILOT_APPLICATION_NAME}/${COPILOT_ENVIRONMENT_NAME}/secrets/PRODUCTS_BUCKET
+#   NUTRITION_BUCKET: /copilot/${COPILOT_APPLICATION_NAME}/${COPILOT_ENVIRONMENT_NAME}/secrets/NUTRITION_BUCKET
