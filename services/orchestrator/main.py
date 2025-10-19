@@ -2,39 +2,33 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import List, Dict, Any, Optional, Union
-import os, time, uuid, logging, requests
+import os, time, uuid, logging, requests, re
 
-# settings
+# ---------- Settings ----------
 try:
     from services.orchestrator.settings import (
         FOOD_AGENT_URL, FOOD_TIMEOUT_SEC, FOOD_RETRIES,
         EXER_PLANNER_URL, EXER_TIMEOUT_SEC, EXER_RETRIES,
-        APP_VERSION, ENVIRONMENT
+        APP_VERSION, ENVIRONMENT,
+        SCHEDULER_URL,   # 👈 añade esto en settings.py
     )
 except Exception:
-    # fallback por si ejecutas desde otra ruta
     from .settings import (
         FOOD_AGENT_URL, FOOD_TIMEOUT_SEC, FOOD_RETRIES,
         EXER_PLANNER_URL, EXER_TIMEOUT_SEC, EXER_RETRIES,
-        APP_VERSION, ENVIRONMENT
+        APP_VERSION, ENVIRONMENT,
+        SCHEDULER_URL,   # 👈 añade esto en settings.py
     )
 
 app = FastAPI(title="Orchestrator")
 
-import re
+# ---------- Helpers ----------
 DAY_ORDER = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]
 
 def parse_time_pref(free_text: str) -> str:
-    """
-    Devuelve '07:00' si detecta morning/mañana,
-            '19:00' si evening/tarde/noche,
-            '18:00' por defecto.
-    """
     txt = (free_text or "").lower()
-    if re.search(r"\b(morning|mañana)\b", txt):
-        return "07:00"
-    if re.search(r"\b(evening|tarde|noche)\b", txt):
-        return "19:00"
+    if re.search(r"\b(morning|mañana)\b", txt): return "07:00"
+    if re.search(r"\b(evening|tarde|noche)\b", txt): return "19:00"
     return "18:00"
 
 def kcal_factors_from_sessions(sessions):
@@ -43,19 +37,14 @@ def kcal_factors_from_sessions(sessions):
         day = s.get("day")
         mod = (s.get("modality") or s.get("type") or "").lower()
         inten = (s.get("intensity") or "").lower()
-        if not day: 
-            continue
-        if "strength" in mod:
-            f[day] = 1.10
+        if not day: continue
+        if "strength" in mod: f[day] = 1.10
         elif mod in ("run","bike","swim"):
             f[day] = 1.05 if inten in ("z1","z2","technique") else 1.08
-        elif mod in ("padel","football"):
-            f[day] = 1.08
-        else:
-            f[day] = 1.02
+        elif mod in ("padel","football"): f[day] = 1.08
+        else: f[day] = 1.02
     for d in DAY_ORDER:
-        if d not in f:
-            f[d] = 0.95
+        if d not in f: f[d] = 0.95
     return f
 
 def redistribute_day(macros_base, factor):
@@ -67,33 +56,21 @@ def redistribute_day(macros_base, factor):
     return {"kcal": kcal_day, "protein_g": protein_g, "carbs_g": carbs_g, "fat_g": fat_g}
 
 def meals_from_food_or_fallback(food, day, macros_day):
-    """
-    Si hay daily_meal_plan del Food Agent, lo usamos.
-    Si no, devolvemos 2–3 comidas con reparto simple.
-    """
     plan = food.get("daily_meal_plan") or []
     by_day = {d.get("day"): d for d in plan}
-    if day in by_day:
+    if day in by_day and by_day[day].get("meals"):
         meals = []
-        # intentamos mapear nombre → horas estándar (sin imponer formato estricto)
         slots = [("08:30","breakfast"), ("13:30","lunch"), ("20:30","dinner")]
         k_by_name = {"breakfast":0.30, "lunch":0.40, "dinner":0.30}
         for m in by_day[day].get("meals", []):
             name = (m.get("name") or "Meal").lower()
-            # hora heurística:
             t = "18:00"
             for hh, key in slots:
-                if key in name:
-                    t = hh
-                    break
-            # estimar kcal si no viene:
+                if key in name: t = hh; break
             kcal = int(round(macros_day["kcal"] * k_by_name.get(name, 0.33)))
             meals.append({"time": t, "name": m.get("name","Meal"), "kcal": kcal})
-        if meals:
-            # ordenar por hora asc
-            meals.sort(key=lambda x: x["time"])
-            return meals
-    # fallback 3 comidas
+        meals.sort(key=lambda x: x["time"])
+        return meals
     kcal = macros_day["kcal"]
     return [
         {"time":"08:30","name":"Breakfast","kcal": int(round(kcal*0.30))},
@@ -101,16 +78,16 @@ def meals_from_food_or_fallback(food, day, macros_day):
         {"time":"20:30","name":"Dinner","kcal":    int(round(kcal*0.30))},
     ]
 
-# ---------- CORS (para que el Streamlit pueda llamar sin problemas) ----------
+# ---------- CORS ----------
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],        # en prod ajusta dominio
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# ---------- logging estructurado ----------
+# ---------- Logging ----------
 logger = logging.getLogger("orchestrator")
 if not logger.handlers:
     h = logging.StreamHandler()
@@ -118,7 +95,7 @@ if not logger.handlers:
     logger.addHandler(h)
 logger.setLevel(logging.INFO)
 
-# ---------- modelos ----------
+# ---------- Models ----------
 class Wearable(BaseModel):
     max_hr: Optional[int] = None
     zones: Optional[Dict[str, List[int]]] = None
@@ -131,22 +108,20 @@ class Diet(BaseModel):
 class Profile(BaseModel):
     user_id: str = "demo-user"
     age: int
-    sex: str                   # "male" | "female"
+    sex: str
     height_cm: float
     weight_kg: float
-    goal: str                  # "fat_loss" | "maintain" | "gain" | "recomp"
-    experience: str            # "beginner" | "intermediate" | "advanced"
-    days_available: List[str]  # e.g. ["Mon","Wed","Fri","Sun"]
+    goal: str
+    experience: str
+    days_available: List[str]
     equipment: List[str] = []
     injuries: List[str] = []
     diet: Diet
     wearable_data: Optional[Wearable] = None
     location: Optional[str] = "Barcelona"
-
-    # 🔥 Texto libre o dict sencillo con preferencias para Exercises Planner (RAG)
     exercise_prefs: Optional[Union[str, Dict[str, Any]]] = None
 
-# ---------- TOOL local: fitness (solo para macros + plan de backup) ----------
+# ---------- Local fallback ----------
 def mifflin_kcal(p: Profile) -> int:
     s = 5 if p.sex.lower() == "male" else -161
     bmr = 10*p.weight_kg + 6.25*p.height_cm - 5*p.age + s
@@ -158,8 +133,8 @@ def mifflin_kcal(p: Profile) -> int:
     return round(tdee)
 
 def macro_targets(kcal: int, weight: float) -> Dict[str, int]:
-    prot = max(1.8 * weight, 130)   # g/día
-    fat  = max(0.8 * weight, 50)    # g/día
+    prot = max(1.8 * weight, 130)
+    fat  = max(0.8 * weight, 50)
     carbs = max((kcal - (prot*4 + fat*9)) / 4, 100)
     return {
         "kcal": int(kcal),
@@ -221,7 +196,7 @@ def fitness_tool_backup(profile: Profile) -> Dict[str, Any]:
         }
     }
 
-# ---------- llamadas a agentes externos ----------
+# ---------- External calls ----------
 def call_food_agent(body: Dict[str, Any]) -> Dict[str, Any]:
     rid = str(uuid.uuid4())
     url = f"{FOOD_AGENT_URL}/optimize_and_plan"
@@ -246,7 +221,6 @@ def call_food_agent(body: Dict[str, Any]) -> Dict[str, Any]:
                             "attempt":attempt,"latency_ms":latency,"error":last_err})
             time.sleep(0.6*(attempt+1))
     logger.error({"event":"tool_fallback","tool":"food_agent","request_id":rid,"error":last_err})
-    # fallback vacío (para no romper la UI)
     return {"basket": [], "daily_meal_plan": [],
             "coverage": {"protein_pct":0,"carb_pct":0,"fat_pct":0},
             "weekly_cost_eur": 0.0, "sustainability_score": 0.0,
@@ -254,11 +228,10 @@ def call_food_agent(body: Dict[str, Any]) -> Dict[str, Any]:
             "notes": ["Food Agent no conectado en esta demo"]}
 
 def call_exercises_planner(profile: Profile) -> Optional[Dict[str, Any]]:
-    """Llama al Exercises Planner (RAG) para obtener el plan semanal."""
     if not EXER_PLANNER_URL:
         return None
     rid = str(uuid.uuid4())
-    url = f"{EXER_PLANNER_URL}/plan"   # estandarizamos POST /plan
+    url = f"{EXER_PLANNER_URL}/plan"
     last_err = None
     prefs = profile.exercise_prefs
     if isinstance(prefs, dict):
@@ -299,7 +272,52 @@ def call_exercises_planner(profile: Profile) -> Optional[Dict[str, Any]]:
     logger.error({"event":"tool_fallback","tool":"exercises_planner","request_id":rid,"error":last_err})
     return None
 
-# ---------- endpoints ----------
+# ---------- Scheduler call ----------
+def _moe_from_text(txt: str) -> str:
+    t = (txt or "").lower()
+    if re.search(r"\b(morning|mañana)\b", t): return "morning"
+    if re.search(r"\b(evening|tarde|noche)\b", t): return "evening"
+    return "morning"
+
+def call_scheduler(profile: Profile) -> Dict[str, Any]:
+    free_text = ""
+    if isinstance(profile.exercise_prefs, dict):
+        free_text = profile.exercise_prefs.get("free_text", "") or ""
+    elif isinstance(profile.exercise_prefs, str):
+        free_text = profile.exercise_prefs
+
+    req = {
+        "profile": {
+            "user_id": profile.user_id,
+            "age": profile.age,
+            "sex": profile.sex,
+            "height_cm": profile.height_cm,
+            "weight_kg": profile.weight_kg,
+            "goal": profile.goal,
+            "days_available": profile.days_available,
+            "injuries": profile.injuries,
+            "diet": {
+                "preferences": profile.diet.preferences,
+                "exclusions": profile.diet.exclusions,
+                "budget_eur_per_week": profile.diet.budget_eur_per_week
+            },
+            "location": profile.location
+        },
+        "preferences": {
+            "free_text": free_text,
+            "morning_or_evening": _moe_from_text(free_text),
+            "likes": profile.diet.preferences,
+            "strength_sessions": 2,
+            "cardio_sessions": 2,
+            "other_sessions": 1
+        }
+    }
+    url = f"{SCHEDULER_URL}/schedule/week"
+    r = requests.post(url, json=req, timeout=FOOD_TIMEOUT_SEC)
+    r.raise_for_status()
+    return r.json()
+
+# ---------- Endpoints ----------
 @app.get("/healthz")
 def healthz():
     return {"status": "ok", "service": "orchestrator", "env": ENVIRONMENT}
@@ -308,9 +326,9 @@ def healthz():
 def version():
     return {"version": APP_VERSION}
 
+# Mantienes tu endpoint original (fallback local + food)
 @app.post("/orchestrator/plan")
 def orchestrate(profile: Profile):
-    # 1) Macros y plan de respaldo (determinista, barato)
     fp = fitness_tool_backup(profile)
     macros = {
         "kcal": fp["nutrition"]["target_kcal"],
@@ -320,21 +338,17 @@ def orchestrate(profile: Profile):
     }
     plan_sessions = fp["plan"]["sessions"]
 
-    # 2) Exercises Planner (RAG) — si está disponible y hay preferencias
     rag_used = False
     if EXER_PLANNER_URL and profile.exercise_prefs is not None:
         xp = call_exercises_planner(profile)
-        # el planner puede devolver {"plan":{"sessions":[...]}} o {"sessions":[...]}
         if xp:
             new_sessions = (xp.get("plan") or {}).get("sessions") or xp.get("sessions")
             if new_sessions:
-                plan_sessions = new_sessions  # sustituimos por las sesiones personalizadas
+                plan_sessions = new_sessions
                 rag_used = True
                 fp_notes = fp["nutrition"].get("notes", [])
                 rag_notes = xp.get("notes", [])
-                fp["nutrition"]["notes"] = list(dict.fromkeys(fp_notes + rag_notes))  # merge sin duplicados
-
-            # si además devuelve macros, puedes sobreescribirlas:
+                fp["nutrition"]["notes"] = list(dict.fromkeys(fp_notes + rag_notes))
             if "nutrition" in xp and "macro_split" in xp["nutrition"]:
                 macros = {
                     "kcal": xp["nutrition"]["target_kcal"],
@@ -343,7 +357,6 @@ def orchestrate(profile: Profile):
                     "fat_g": xp["nutrition"]["macro_split"]["fat_g"],
                 }
 
-    # 3) Food Agent — puede no estar aún (fallback ya controlado)
     fa = call_food_agent({
         "macro_targets": macros,
         "exclusions": profile.diet.exclusions,
@@ -351,40 +364,30 @@ def orchestrate(profile: Profile):
         "city": profile.location or "Barcelona"
     })
 
-    # 4) Impacto & warnings
     warnings = []
     if profile.diet.budget_eur_per_week < 20:
         warnings.append("Presupuesto muy bajo: la cobertura de macros puede ser insuficiente.")
     baseline = round(fa["weekly_cost_eur"] * 1.15, 2) if fa else 0.0
     savings  = round(baseline - fa["weekly_cost_eur"], 2) if fa else 0.0
     waste_kg = round(0.15 * sum(1 for it in fa.get("basket", []) if it.get("near_expiry_date")), 2) if fa else 0.0
-
     rationale = "Plan de respaldo (tool local)." if not rag_used else "Sesiones personalizadas (Exercises Planner RAG) + macros."
-     # ---------- NUEVO: calendar ----------
-    # hora base desde preferencias free_text (si existe)
+
     free_text = ""
     if isinstance(profile.exercise_prefs, dict):
         free_text = profile.exercise_prefs.get("free_text", "") or ""
     elif isinstance(profile.exercise_prefs, str):
         free_text = profile.exercise_prefs
-
     train_time = parse_time_pref(free_text)
 
-    # factor kcal por día, y macros por día
     factors = kcal_factors_from_sessions(plan_sessions)
     per_day = {d: redistribute_day(macros, factors.get(d, 0.95)) for d in DAY_ORDER}
-
-    # indexamos sesiones por día para rellenar 'train'
-    by_day_session = {}
-    for s in plan_sessions or []:
-        by_day_session[s.get("day")] = s
+    by_day_session = {s.get("day"): s for s in (plan_sessions or [])}
 
     calendar = []
     for d in DAY_ORDER:
         train = None
         if d in by_day_session:
             s = by_day_session[d]
-            # usa 'modality' si existe, si no usa 'type'
             modality = (s.get("modality") or s.get("type") or "session").lower()
             train = {
                 "time": train_time,
@@ -408,5 +411,10 @@ def orchestrate(profile: Profile):
         "impact": {"weekly_savings_eur": savings, "waste_avoided_kg": waste_kg},
         "warnings": warnings,
         "rationale": rationale,
-        "calendar": calendar     # 👈 NUEVO
+        "calendar": calendar
     }
+
+# Nuevo: orquestación vía Scheduler (fuente de verdad para el calendario)
+@app.post("/orchestrator/schedule")
+def orchestrator_schedule(profile: Profile):
+    return call_scheduler(profile)

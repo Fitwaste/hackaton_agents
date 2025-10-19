@@ -45,5 +45,6 @@ network:
 #    deployment:            # The deployment strategy for the "test" environment.
 #       rolling: 'recreate' # Stops existing tasks before new ones are started for faster deployments.
 variables:
-  ORCHESTRATOR_URL: http://orchestrator:8000/orchestrator/plan
+  ORCHESTRATOR_URL: http://orchestrator.prod.fitness-food-app.local:8000/orchestrator/plan
+
 

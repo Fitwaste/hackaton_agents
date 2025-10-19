@@ -1,58 +1,34 @@
-# The manifest for the "orchestrator" service.
-# Read the full specification for the "Backend Service" type at:
-#  https://aws.github.io/copilot-cli/docs/manifest/backend-service/
-
-# Your service name will be used in naming your resources like log groups, ECS services, etc.
+# copilot/orchestrator/manifest.yml
 name: orchestrator
-type: Backend Service
+type: Load Balanced Web Service
 
-# Your service is reachable at "http://orchestrator.${COPILOT_SERVICE_DISCOVERY_ENDPOINT}:8000" but is not public.
-
-# Configuration for your containers and service.
 image:
-  # Docker build arguments. For additional overrides: https://aws.github.io/copilot-cli/docs/manifest/backend-service/#image-build
-  build: services\orchestrator\Dockerfile
-  # Port exposed through your container to route traffic to it.
-  port: 8000
+  build:
+    context: ./services/orchestrator
+    dockerfile: ./services/orchestrator/Dockerfile
+  port: 8000          # <- MOVER AQUÍ
 
-cpu: 256       # Number of CPU units for the task.
-memory: 512    # Amount of memory in MiB used by the task.
-count: 1       # Number of tasks that should be running in your service.
-exec: true     # Enable running commands in your container.
+http:
+  path: /api          # mejor que /orchestrator para no “duplicar” ruta
+  healthcheck:
+    path: /healthz
+    healthy_threshold: 2
+    interval: 10s
+    timeout: 5s
+
 network:
-  connect: true # Enable Service Connect for intra-environment traffic between services.
+  connect: true       # Service Connect para llamadas internas
 
-# storage:
-  # readonly_fs: true       # Limit to read-only access to mounted root filesystems.
-
-# Optional fields for more advanced use-cases.
-#
-#variables:                    # Pass environment variables as key value pairs.
-#  LOG_LEVEL: info
-
-#secrets:                      # Pass secrets from AWS Systems Manager (SSM) Parameter Store.
-#  GITHUB_TOKEN: GITHUB_TOKEN  # The key is the name of the environment variable, the value is the name of the SSM parameter.
-
-# You can override any of the values defined above by environment.
-#environments:
-#  test:
-#    count: 2               # Number of tasks to run for the "test" environment.
-#    deployment:            # The deployment strategy for the "test" environment.
-#       rolling: 'recreate' # Stops existing tasks before new ones are started for faster deployments.
+cpu: 256
+memory: 512
 
 variables:
-  EXER_PLANNER_URL: http://exercises:8002/exercises
+  EXER_PLANNER_URL: "http://exercises.${COPILOT_ENVIRONMENT_NAME}.${COPILOT_APPLICATION_NAME}.local:8002"
   EXER_TIMEOUT_SEC: 8
   EXER_RETRIES: 0
-  FOOD_AGENT_URL: http://food:8001
+  FOOD_AGENT_URL:   "http://food.${COPILOT_ENVIRONMENT_NAME}.${COPILOT_APPLICATION_NAME}.local:8001"
   FOOD_TIMEOUT_SEC: 10
   FOOD_RETRIES: 0
+  SCHEDULER_URL:    "http://scheduler.${COPILOT_ENVIRONMENT_NAME}.${COPILOT_APPLICATION_NAME}.local:8003"
   APP_VERSION: 0.1.0
-  ENVIRONMENT: prod
-
-healthcheck:
-  path: /healthz
-  port: 8000
-  healthy_threshold: 2
-  interval: 10s
-  timeout: 5s
+  ENVIRONMENT: ${COPILOT_ENVIRONMENT_NAME}
