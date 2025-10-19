@@ -1,0 +1,24 @@
+name: scheduler
+type: Backend Service
+
+image:
+  build:
+    dockerfile: ./services/scheduler/Dockerfile
+    context: ./services/scheduler
+port: 8003
+
+cpu: 256
+memory: 512
+count: 1
+
+variables:
+  # DNS internos creados por Copilot para los otros servicios backend:
+  AGENTS_URL: http://exercises.prod.fitness-food-app.local:8002
+  FOOD_URL:   http://food.prod.fitness-food-app.local:8001
+
+healthcheck:
+  path: /healthz
+  port: 8003
+  healthy_threshold: 2
+  interval: 10s
+  timeout: 5s

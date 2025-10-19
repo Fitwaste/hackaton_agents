@@ -15,7 +15,7 @@ Resources:
     Properties:
       PolicyName: !Sub '${App}-${Env}-${Name}-s3-read-exercises'
       Roles:
-        - !Ref TaskRole
+        - !Sub '${App}-${Env}-${Name}-TaskRole'   # 👈 usamos el nombre del rol de tarea
       PolicyDocument:
         Version: '2012-10-17'
         Statement:

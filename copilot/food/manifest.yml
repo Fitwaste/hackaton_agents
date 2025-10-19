@@ -2,7 +2,9 @@ name: food
 type: Backend Service
 
 image:
-  build: ./services/grocery_shopper/Dockerfile
+  build:
+    dockerfile: ./services/grocery_shopper/Dockerfile
+    context: ./services/grocery_shopper
 port: 8001
 
 cpu: 256
