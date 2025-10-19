@@ -1,7 +1,7 @@
 .venv
 grocery_shopper/__pycache__/
 
-services/grocery_shopper/data
+services/grocery_shopper/data/exports
 services/grocery_shopper/exports
 .env
 
