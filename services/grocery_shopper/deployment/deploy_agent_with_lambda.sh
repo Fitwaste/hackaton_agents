@@ -1,19 +1,20 @@
 #!/bin/bash
 
-# Parameterized Bedrock Agent Deployment Script
-# Usage: ./deploy_agent.sh <agent_name>
+# Enhanced Bedrock Agent Deployment Script with Lambda Action Groups
+# Usage: ./deploy_agent_with_lambda.sh <agent_name> <lambda_function_arn>
 
 set -e
 
 # Check arguments
-if [ $# -ne 1 ]; then
-    echo "Usage: $0 <agent_name>"
-    echo "Example: $0 groceryshopper4"
+if [ $# -ne 2 ]; then
+    echo "Usage: $0 <agent_name> <lambda_function_arn>"
+    echo "Example: $0 groceryshopper_realtime arn:aws:lambda:eu-west-3:033995042753:function:crawlingSupermarket-r3xb3"
     exit 1
 fi
 
 AGENT_NAME="$1"
-TEMPLATE_FILE="agent_template.json"
+LAMBDA_FUNCTION_ARN="$2"
+TEMPLATE_FILE="agent_template_with_lambda.json"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Load configuration from template
@@ -34,10 +35,11 @@ IDLE_TTL=$(jq -r '.agent_config.idle_session_ttl_in_seconds' "$SCRIPT_DIR/$TEMPL
 ALIAS_SUFFIX=$(jq -r '.deployment_config.alias_suffix' "$SCRIPT_DIR/$TEMPLATE_FILE")
 KB_DESCRIPTION=$(jq -r '.knowledge_base.description' "$SCRIPT_DIR/$TEMPLATE_FILE")
 
-echo "🚀 DEPLOYING BEDROCK AGENT: $AGENT_NAME"
+echo "🚀 DEPLOYING ENHANCED BEDROCK AGENT: $AGENT_NAME"
 echo "================================================="
 echo "📄 Template: $TEMPLATE_FILE"
 echo "🧠 Knowledge Base: $KB_ID"
+echo "⚡ Lambda Function: $LAMBDA_FUNCTION_ARN"
 echo "🌍 Region: $REGION"
 echo "👤 Profile: $PROFILE"
 echo ""
@@ -91,9 +93,44 @@ else
     exit 1
 fi
 
-# Step 3: Prepare agent
+# Step 3: Create action group with Lambda function
 echo ""
-echo "⚙️ Step 3: Preparing agent..."
+echo "⚡ Step 3: Creating action group with Lambda function..."
+
+# Extract API schema from template and save to temp file
+API_SCHEMA_FILE=$(mktemp)
+jq '.action_groups[0].api_schema' "$SCRIPT_DIR/$TEMPLATE_FILE" > "$API_SCHEMA_FILE"
+
+# Create action group
+ACTION_GROUP_RESULT=$(aws bedrock-agent create-agent-action-group \
+    --agent-id "$AGENT_ID" \
+    --agent-version DRAFT \
+    --action-group-name "mercadona_product_search" \
+    --description "Real-time product search and category listing from Mercadona API" \
+    --action-group-state ENABLED \
+    --action-group-executor '{
+        "lambda": "'$LAMBDA_FUNCTION_ARN'"
+    }' \
+    --api-schema '{
+        "payload": "'"$(cat $API_SCHEMA_FILE | jq -c . | sed 's/"/\\"/g')"'"
+    }' \
+    --region "$REGION" \
+    --profile "$PROFILE" \
+    2>/dev/null)
+
+rm "$API_SCHEMA_FILE"
+
+if [ $? -eq 0 ]; then
+    ACTION_GROUP_ID=$(echo "$ACTION_GROUP_RESULT" | jq -r '.agentActionGroup.actionGroupId')
+    echo "✅ Action group created: $ACTION_GROUP_ID"
+else
+    echo "❌ Error creating action group"
+    exit 1
+fi
+
+# Step 4: Prepare agent
+echo ""
+echo "⚙️ Step 4: Preparing agent..."
 
 aws bedrock-agent prepare-agent \
     --agent-id "$AGENT_ID" \
@@ -138,16 +175,16 @@ if [ "$STATUS" != "PREPARED" ]; then
     exit 1
 fi
 
-# Step 4: Create alias
+# Step 5: Create alias
 echo ""
-echo "🏷️ Step 4: Creating agent alias..."
+echo "🏷️ Step 5: Creating agent alias..."
 
 ALIAS_NAME="${AGENT_NAME}${ALIAS_SUFFIX}"
 
 ALIAS_RESULT=$(aws bedrock-agent create-agent-alias \
     --agent-id "$AGENT_ID" \
     --agent-alias-name "$ALIAS_NAME" \
-    --description "Primary alias for $AGENT_NAME" \
+    --description "Primary alias for $AGENT_NAME with Lambda integration" \
     --region "$REGION" \
     --profile "$PROFILE" \
     2>/dev/null)
@@ -174,10 +211,11 @@ ALIAS_STATUS=$(aws bedrock-agent get-agent-alias \
 
 echo "   Alias status: $ALIAS_STATUS"
 
-# Step 5: Verify knowledge base
+# Step 6: Verify configuration
 echo ""
-echo "📋 Step 5: Verifying configuration..."
+echo "📋 Step 6: Verifying configuration..."
 
+# Check knowledge base
 KB_CHECK=$(aws bedrock-agent list-agent-knowledge-bases \
     --agent-id "$AGENT_ID" \
     --agent-version DRAFT \
@@ -194,12 +232,30 @@ else
     echo "⚠️ Could not verify knowledge base association"
 fi
 
-# Step 6: Save deployment results
+# Check action groups
+AG_CHECK=$(aws bedrock-agent list-agent-action-groups \
+    --agent-id "$AGENT_ID" \
+    --agent-version DRAFT \
+    --region "$REGION" \
+    --profile "$PROFILE" \
+    --query 'actionGroupSummaries[0].{ActionGroupId:actionGroupId,ActionGroupName:actionGroupName,ActionGroupState:actionGroupState}' \
+    --output json 2>/dev/null)
+
+if [ "$AG_CHECK" != "null" ] && [ "$AG_CHECK" != "" ]; then
+    AG_ID=$(echo "$AG_CHECK" | jq -r '.ActionGroupId')
+    AG_NAME=$(echo "$AG_CHECK" | jq -r '.ActionGroupName')
+    AG_STATE=$(echo "$AG_CHECK" | jq -r '.ActionGroupState')
+    echo "✅ Action Group: $AG_ID ($AG_NAME, state: $AG_STATE)"
+else
+    echo "⚠️ Could not verify action group association"
+fi
+
+# Step 7: Save deployment results
 echo ""
-echo "💾 Step 6: Saving deployment results..."
+echo "💾 Step 7: Saving deployment results..."
 
 TIMESTAMP=$(date +%s)
-RESULT_FILE="${AGENT_NAME}_deployment_${TIMESTAMP}.json"
+RESULT_FILE="${AGENT_NAME}_lambda_deployment_${TIMESTAMP}.json"
 
 cat > "$SCRIPT_DIR/$RESULT_FILE" << EOF
 {
@@ -209,10 +265,13 @@ cat > "$SCRIPT_DIR/$RESULT_FILE" << EOF
   "agent_alias_id": "$ALIAS_ID",
   "alias_name": "$ALIAS_NAME",
   "knowledge_base_id": "$KB_ID",
+  "action_group_id": "$ACTION_GROUP_ID",
+  "lambda_function_arn": "$LAMBDA_FUNCTION_ARN",
   "region": "$REGION",
   "foundation_model": "$FOUNDATION_MODEL",
   "status": "SUCCESS",
-  "deployment_method": "parameterized_script"
+  "deployment_method": "enhanced_with_lambda",
+  "capabilities": ["knowledge_base", "lambda_action_groups"]
 }
 EOF
 
@@ -220,13 +279,15 @@ echo "✅ Results saved to: $RESULT_FILE"
 
 # Success summary
 echo ""
-echo "🎉 DEPLOYMENT COMPLETED SUCCESSFULLY!"
-echo "================================================="
+echo "🎉 ENHANCED DEPLOYMENT COMPLETED SUCCESSFULLY!"
+echo "============================================================"
 echo "📋 Agent Configuration:"
 echo "   Name: $AGENT_NAME"
 echo "   ID: $AGENT_ID"
 echo "   Alias: $ALIAS_ID"
 echo "   Knowledge Base: $KB_ID"
+echo "   Action Group: $ACTION_GROUP_ID"
+echo "   Lambda Function: $LAMBDA_FUNCTION_ARN"
 echo "   Region: $REGION"
 
 echo ""
@@ -237,13 +298,13 @@ echo "   AWS_REGION = '$REGION'"
 
 echo ""
 echo "🧪 Test Commands:"
-echo "# Test via script:"
-echo "python3 test_agent.py $AGENT_ID $ALIAS_ID"
+echo "# Test via enhanced script:"
+echo "python3 test_agent_with_lambda.py $AGENT_ID $ALIAS_ID $AGENT_NAME"
 echo ""
 echo "# Test via curl (if service is running):"
 echo "curl -X POST http://localhost:8001/agent/query \\"
 echo "  -H 'Content-Type: application/json' \\"
-echo "  -d '{\"query\": \"¿Qué alimentos tienen proteína?\", \"use_agent\": true}'"
+echo "  -d '{\"query\": \"¿Qué productos de pollo están disponibles ahora?\", \"use_agent\": true}'"
 
 echo ""
-echo "✨ Agent '$AGENT_NAME' is ready for use!"
+echo "✨ Agent '$AGENT_NAME' is ready with both Knowledge Base and Real-time Product Search!"

@@ -17,8 +17,9 @@ except ImportError:
 
 
 # ----------------- Bedrock Agent Configuration -----------------
-AGENT_ID = 'QYN1EI0AJJ'
-AGENT_ALIAS_ID = 'X7SZ6FAGXS'
+# Final test agent with Knowledge Base + Lambda integration
+AGENT_ID = 'BEXGDH6ITA'
+AGENT_ALIAS_ID = 'DIG52JJQOQ'
 AWS_REGION = 'eu-west-3'
 AWS_PROFILE = 'myprofile'
 

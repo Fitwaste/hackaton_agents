@@ -1,0 +1,25 @@
+{
+  "actionGroup": "mercadona_product_search",
+  "apiPath": "/search_products", 
+  "httpMethod": "POST",
+  "requestBody": {
+    "content": {
+      "application/json": {
+        "properties": [
+          {
+            "name": "operation_hint",
+            "value": "search_products"
+          },
+          {
+            "name": "keywords", 
+            "value": "pollo,proteína"
+          },
+          {
+            "name": "max_results",
+            "value": "3"
+          }
+        ]
+      }
+    }
+  }
+}
