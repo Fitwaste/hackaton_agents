@@ -1,0 +1,284 @@
+🧪 ENHANCED AGENT TESTING WITH DETAILED LOGGING
+================================================================================
+📅 Test Date: 2025-10-19 02:06:09
+🤖 Agent ID: QYN1EI0AJJ
+🔗 Alias ID: GKWXWBSWGC
+📊 Total Queries: 26
+These queries should trigger:
+1. 📚 Knowledge Base retrieval for nutritional/product info
+2. 🚀 Lambda function calls for actual supermarket inventory
+================================================================================
+
+🔍 TEST 1/26: What categories are available in the supermarket?
+----------------------------------------------------------------------
+📡 Processing response stream...
+❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+----------------------------------------------------------------------
+
+🔍 TEST 2/26: Can you show me all the main product categories?
+----------------------------------------------------------------------
+📡 Processing response stream...
+❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+----------------------------------------------------------------------
+
+🔍 TEST 3/26: I want high protein products for muscle building
+----------------------------------------------------------------------
+📡 Processing response stream...
+
+📚 KNOWLEDGE BASE RETRIEVAL:
+   Query: high protein products for muscle building
+❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+----------------------------------------------------------------------
+
+🔍 TEST 4/26: Find me protein-rich foods like meat, fish, and eggs
+----------------------------------------------------------------------
+📡 Processing response stream...
+❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+----------------------------------------------------------------------
+
+🔍 TEST 5/26: Search for products with high protein content
+----------------------------------------------------------------------
+📡 Processing response stream...
+❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+----------------------------------------------------------------------
+
+🔍 TEST 6/26: What protein sources are available in the store?
+----------------------------------------------------------------------
+📡 Processing response stream...
+❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+----------------------------------------------------------------------
+
+🔍 TEST 7/26: I need healthy snacks with good nutritional value
+----------------------------------------------------------------------
+📡 Processing response stream...
+❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+----------------------------------------------------------------------
+
+🔍 TEST 8/26: Show me healthy nuts and their nutritional benefits
+----------------------------------------------------------------------
+📡 Processing response stream...
+❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+----------------------------------------------------------------------
+
+🔍 TEST 9/26: Find organic and natural products
+----------------------------------------------------------------------
+📡 Processing response stream...
+
+
+🚀 ACTION GROUP INVOCATION DETECTED!
+   Action Group: crawlingSupermarket
+   Function: None
+   Parameters: []
+
+📥 LAMBDA RESPONSE RECEIVED:
+{
+  "action_performed": "process_grocery_request",
+  "data": {
+    "error": "Unexpected error in handler: Invalid combination of parameters or missing hint. Received: {}",
+    "action_attempted": null
+  }
+}
+❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+----------------------------------------------------------------------
+
+🔍 TEST 10/26: What healthy breakfast options do you have?
+----------------------------------------------------------------------
+📡 Processing response stream...
+❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+----------------------------------------------------------------------
+
+🔍 TEST 11/26: I want low sugar products for diabetics
+----------------------------------------------------------------------
+📡 Processing response stream...
+❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+----------------------------------------------------------------------
+
+🔍 TEST 12/26: Find products rich in vitamins and minerals
+----------------------------------------------------------------------
+📡 Processing response stream...
+❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+----------------------------------------------------------------------
+
+🔍 TEST 13/26: Show me fiber-rich foods for digestion
+----------------------------------------------------------------------
+📡 Processing response stream...
+❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+----------------------------------------------------------------------
+
+🔍 TEST 14/26: What products are good for weight loss?
+----------------------------------------------------------------------
+📡 Processing response stream...
+❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+----------------------------------------------------------------------
+
+🔍 TEST 15/26: I need cooking oils and their nutritional information
+----------------------------------------------------------------------
+📡 Processing response stream...
+
+
+🚀 ACTION GROUP INVOCATION DETECTED!
+   Action Group: crawlingSupermarket
+   Function: None
+   Parameters: []
+
+📥 LAMBDA RESPONSE RECEIVED:
+{
+  "action_performed": "process_grocery_request",
+  "data": {
+    "error": "Unexpected error in handler: Invalid combination of parameters or missing hint. Received: {}",
+    "action_attempted": null
+  }
+}
+❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+----------------------------------------------------------------------
+
+🔍 TEST 16/26: Find spices and seasonings available
+----------------------------------------------------------------------
+📡 Processing response stream...
+❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+----------------------------------------------------------------------
+
+🔍 TEST 17/26: What baking ingredients do you have?
+----------------------------------------------------------------------
+📡 Processing response stream...
+❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+----------------------------------------------------------------------
+
+🔍 TEST 18/26: Find gluten-free products with nutritional info
+----------------------------------------------------------------------
+📡 Processing response stream...
+❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+----------------------------------------------------------------------
+
+🔍 TEST 19/26: Show me vegan protein alternatives
+----------------------------------------------------------------------
+📡 Processing response stream...
+❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+----------------------------------------------------------------------
+
+🔍 TEST 20/26: What lactose-free dairy products are available?
+----------------------------------------------------------------------
+📡 Processing response stream...
+❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+----------------------------------------------------------------------
+
+🔍 TEST 21/26: Show me all products from the meat category
+----------------------------------------------------------------------
+📡 Processing response stream...
+
+
+🚀 ACTION GROUP INVOCATION DETECTED!
+   Action Group: crawlingSupermarket
+   Function: None
+   Parameters: []
+
+📥 LAMBDA RESPONSE RECEIVED:
+{
+  "action_performed": "process_grocery_request",
+  "data": {
+    "error": "Unexpected error in handler: Invalid combination of parameters or missing hint. Received: {}",
+    "action_attempted": null
+  }
+}
+❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+----------------------------------------------------------------------
+
+🔍 TEST 22/26: What's available in category 3?
+----------------------------------------------------------------------
+📡 Processing response stream...
+❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+----------------------------------------------------------------------
+
+🔍 TEST 23/26: Give me details about the oils and fats category
+----------------------------------------------------------------------
+📡 Processing response stream...
+❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+----------------------------------------------------------------------
+
+🔍 TEST 24/26: I want products for a Mediterranean diet
+----------------------------------------------------------------------
+📡 Processing response stream...
+❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+----------------------------------------------------------------------
+
+🔍 TEST 25/26: Find anti-inflammatory foods with health benefits
+----------------------------------------------------------------------
+📡 Processing response stream...
+❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+----------------------------------------------------------------------
+
+🔍 TEST 26/26: What superfoods are available in the store?
+----------------------------------------------------------------------
+📡 Processing response stream...
+❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+----------------------------------------------------------------------
+
+🏁 FINAL TEST SUMMARY
+================================================================================
+📊 Test Results:
+   ✅ Perfect KB→Lambda workflows: 0/26
+   ⚠️ KB only (no Lambda): 0/26
+   ⚠️ Lambda only (no KB): 0/26
+   ❌ Failed (neither): 26/26
+   💥 Errors: 26/26
+
+📈 Success Rate: 0.0%
+📈 KB Usage Rate: 0.0%
+📈 Lambda Usage Rate: 0.0%
+
+📋 Detailed Results:
+   ❌ Query 1: FAILED
+      ❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+   ❌ Query 2: FAILED
+      ❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+   ❌ Query 3: FAILED
+      ❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+   ❌ Query 4: FAILED
+      ❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+   ❌ Query 5: FAILED
+      ❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+   ❌ Query 6: FAILED
+      ❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+   ❌ Query 7: FAILED
+      ❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+   ❌ Query 8: FAILED
+      ❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+   ❌ Query 9: FAILED
+      ❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+   ❌ Query 10: FAILED
+      ❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+   ❌ Query 11: FAILED
+      ❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+   ❌ Query 12: FAILED
+      ❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+   ❌ Query 13: FAILED
+      ❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+   ❌ Query 14: FAILED
+      ❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+   ❌ Query 15: FAILED
+      ❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+   ❌ Query 16: FAILED
+      ❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+   ❌ Query 17: FAILED
+      ❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+   ❌ Query 18: FAILED
+      ❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+   ❌ Query 19: FAILED
+      ❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+   ❌ Query 20: FAILED
+      ❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+   ❌ Query 21: FAILED
+      ❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+   ❌ Query 22: FAILED
+      ❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+   ❌ Query 23: FAILED
+      ❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+   ❌ Query 24: FAILED
+      ❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+   ❌ Query 25: FAILED
+      ❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+   ❌ Query 26: FAILED
+      ❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+
+💾 Test results saved to: agent_test_results_20251019_020609.txt
+Look for the workflow: 📚 KB Query → 🚀 Lambda Call → 📝 Combined Response

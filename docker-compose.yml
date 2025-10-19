@@ -14,7 +14,15 @@ services:
     image: python:3.11
     working_dir: /app
     volumes: [".:/app"]
-    command: bash -lc "pip install fastapi uvicorn && uvicorn mock_food:app --host 0.0.0.0 --port 8001"
+    command: bash -lc "pip install fastapi uvicorn pydantic boto3 pandas numpy && uvicorn services.grocery_shopper.main:app --host 0.0.0.0 --port 8001"
+    environment:
+      AWS_REGION: ${AWS_REGION:-eu-west-1}
+      PRODUCTS_BUCKET: ${PRODUCTS_BUCKET:-}       # vacío = lee local data/exports/productos_supermercado_es_1000.json
+      PRODUCTS_KEY: ${PRODUCTS_KEY:-productos_supermercado_es_1000.json}
+      NUTRITION_BUCKET: ${NUTRITION_BUCKET:-}     # vacío = lee local data/exports/supermercado_es_rag_1000.jsonl
+      NUTRITION_KEY: ${NUTRITION_KEY:-supermercado_es_rag_1000.jsonl}
+      DEFAULT_BUDGET_EUR_PER_WEEK: ${DEFAULT_BUDGET_EUR_PER_WEEK:-45}
+      DEFAULT_CITY: ${DEFAULT_CITY:-Barcelona}
     ports: ["8001:8001"]
 
   orchestrator:
