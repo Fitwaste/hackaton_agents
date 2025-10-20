@@ -1,17 +1,29 @@
-from fastapi import FastAPI
-from pydantic import BaseModel
+# services/scheduler/main.py
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field, ValidationError
 from typing import List, Dict, Any, Optional
-import requests, re
+import os, re, json, time
 
-# ✅ pon esto
-try:
-    import settings
-except Exception:
-    # por si alguna vez lo ejecutas como paquete
-    from services.scheduler import settings
+# ====== CONFIG ======
+USE_LLM            = os.getenv("USE_LLM", "true").lower() == "true"
+AWS_REGION         = os.getenv("AWS_REGION", "eu-west-1")
+BEDROCK_MODEL      = os.getenv("BEDROCK_MODEL", "anthropic.claude-3-5-sonnet-20241022-v2:0")
+LLM_MAX_TOKENS     = int(os.getenv("LLM_MAX_TOKENS", "2200"))
+LLM_TEMPERATURE    = float(os.getenv("LLM_TEMPERATURE", "0.2"))
+LLM_TIMEOUT_SEC    = int(os.getenv("LLM_TIMEOUT_SEC", "15"))
+
+# Dependencias opcionales (solo si USE_LLM)
+bedrock_client = None
+if USE_LLM:
+    try:
+        import boto3
+        bedrock_client = boto3.client("bedrock-runtime", region_name=AWS_REGION)
+    except Exception:
+        bedrock_client = None
+
+# ====== MODELOS I/O ======
 DAY_ORDER = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]
 
-# ---------- Models ----------
 class Diet(BaseModel):
     preferences: List[str] = []
     exclusions: List[str] = []
@@ -31,70 +43,58 @@ class Profile(BaseModel):
 
 class Prefs(BaseModel):
     free_text: Optional[str] = ""
-    morning_or_evening: Optional[str] = "morning"
+    morning_or_evening: Optional[str] = "none"  # morning|evening|none
     likes: List[str] = []
     strength_sessions: Optional[int] = 2
     cardio_sessions: Optional[int] = 2
     other_sessions: Optional[int] = 1
 
-class Priorities(BaseModel):
-    time_alignment: float = 0.35
-    injury_safety: float = 0.30
-    outdoor_bias: float = 0.10
-    macro_coverage: float = 0.15
-    weekly_cost: float = 0.10
-
-class Req(BaseModel):
+class ComposeReq(BaseModel):
     profile: Profile
     preferences: Prefs
-    priorities: Optional[Priorities] = None
+    macros_base: Dict[str, int]
+    sessions: List[Dict[str, Any]] = []
+    food: Dict[str, Any] = {}
 
-# ---------- Helpers ----------
+# ---- Salida validada ----
+class TrainBlock(BaseModel):
+    time: str
+    name: str
+    modality: str
+    duration_min: int
+
+class Meal(BaseModel):
+    time: str
+    name: str
+    kcal: Optional[int] = None
+    items: Optional[List[Dict[str, Any]]] = None
+
+class MacrosDay(BaseModel):
+    kcal: int
+    protein_g: int
+    carbs_g: int
+    fat_g: int
+
+class CalendarDay(BaseModel):
+    day: str
+    train: Optional[TrainBlock] = None
+    meals: List[Meal] = []
+    macros_day: MacrosDay
+    score: float = Field(ge=0.0, le=1.0)
+    notes: List[str] = []
+
+class ComposeResp(BaseModel):
+    calendar: List[CalendarDay]
+    warnings: List[str] = []
+
+# ====== HEURÍSTICAS (fallback) ======
+import requests
+
 def parse_time_pref(free_text: str, fall: str = "18:00") -> str:
     txt = (free_text or "").lower()
     if re.search(r"\b(morning|mañana)\b", txt): return "07:00"
     if re.search(r"\b(evening|tarde|noche)\b", txt): return "19:00"
     return fall
-
-def mifflin_kcal(sex, age, h, w, goal, days):
-    s = 5 if sex.lower()=="male" else -161
-    bmr = 10*w + 6.25*h - 5*age + s
-    pal = 1.4 if len(days)<=3 else 1.55
-    tdee = bmr*pal
-    if goal=="fat_loss": return round(tdee*0.87)
-    if goal=="gain":     return round(tdee*1.10)
-    if goal=="recomp":   return round(tdee*0.97)
-    return round(tdee)
-
-def base_macros(kcal, weight):
-    p = max(1.8*weight, 130); f = max(0.8*weight, 50)
-    c = max((kcal - (p*4 + f*9))/4, 100)
-    return {"kcal": int(kcal), "protein_g": int(round(p)), "carbs_g": int(round(c)), "fat_g": int(round(f))}
-
-def call_agents_as_agent(days, prefs: Dict[str,Any], injuries, city) -> Dict[str,Any]:
-    """Exercises/Agents-as-Agent"""
-    body = {"days_available": days, "preferences": prefs, "injuries": injuries, "city": city}
-    url = f"{settings.AGENTS_URL}/exercises/plan"   # <- tu endpoint del planner
-    r = requests.post(url, json=body, timeout=settings.TIMEOUT_SEC)
-    r.raise_for_status()
-    return r.json()
-
-def call_food_agent(macros, diet: Dict[str,Any], city) -> Dict[str,Any]:
-    body = {
-        "macro_targets": macros,
-        "preferences": diet.get("preferences", []),
-        "exclusions": diet.get("exclusions", []),
-        "budget_eur_per_week": diet.get("budget_eur_per_week", 45),
-        "city": city
-    }
-    url = f"{settings.FOOD_URL}/optimize_and_plan"
-    try:
-        r = requests.post(url, json=body, timeout=settings.TIMEOUT_SEC)
-        r.raise_for_status()
-        return r.json()
-    except Exception:
-        return {"basket": [], "daily_meal_plan": [], "coverage": {"protein_pct":0,"carb_pct":0,"fat_pct":0},
-                "weekly_cost_eur": 0.0, "sustainability_score": 0.0, "fallback": True}
 
 def kcal_factors(sessions: List[Dict[str,Any]]) -> Dict[str,float]:
     f = {}
@@ -146,112 +146,202 @@ def meals_from_food_or_fallback(food: Dict[str,Any], day: str, macros_day: Dict[
         {"time":"20:30","name":"Dinner","kcal":    int(round(kcal*0.30))},
     ]
 
-def score_day(train, meals, prefs: Prefs, prio: Priorities) -> float:
-    """Puntúa cómo de bien cuadra el día con las prioridades."""
-    if not train:
-        # sin entreno, poco valor pero sin penalizar fuerte
-        return 0.2
-
-    # 1) alineación de hora
+def score_day(train, meals, prefs: Prefs) -> float:
+    if not train: return 0.2
     want = "07:00" if prefs.morning_or_evening=="morning" else ("19:00" if prefs.morning_or_evening=="evening" else None)
     time_alignment = 1.0 if (want and train["time"]==want) else (0.6 if want else 0.8)
-
-    # 2) seguridad por lesión (penaliza si hiere)
     injury_safety = 1.0
     mod = (train.get("modality") or "").lower()
     txt = (prefs.free_text or "").lower()
-    if "ankle" in txt and mod in ("football","padel","plyometrics"):
-        injury_safety = 0.3
-
-    # 3) outdoor bias (si usuario menciona trail/parque y el entreno es outdoor)
-    outdoor_bias = 0.5
-    if any(w in (prefs.free_text or "").lower() for w in ["trail","montaña","parque","exterior","outdoor"]):
-        # asume outdoor si modalidad no marca indoor explícito
-        outdoor_bias = 1.0
-
-    # 4) macro coverage (si hay meals, mejor)
+    if "ankle" in txt and mod in ("football","padel","plyometrics"): injury_safety = 0.3
+    outdoor_bias = 1.0 if any(w in (prefs.free_text or "").lower() for w in ["trail","montaña","parque","exterior","outdoor"]) else 0.5
     macro_coverage = 1.0 if meals else 0.6
-
-    # 5) weekly cost (no lo sabemos por día, usamos neutro 0.8; el coste es global)
     weekly_cost = 0.8
+    return 0.35*time_alignment + 0.30*injury_safety + 0.10*outdoor_bias + 0.15*macro_coverage + 0.10*weekly_cost
 
-    return (
-        prio.time_alignment * time_alignment +
-        prio.injury_safety * injury_safety +
-        prio.outdoor_bias * outdoor_bias +
-        prio.macro_coverage * macro_coverage +
-        prio.weekly_cost * weekly_cost
-    )
-
-# ---------- API ----------
-app = FastAPI(title="Global Scheduler")
-
-@app.get("/healthz")
-def healthz(): return {"status":"ok","service":"scheduler"}
-
-@app.post("/schedule/week")
-def schedule_week(req: Req):
-    p = req.profile
+def deterministic_compose(req: ComposeReq) -> ComposeResp:
     prefs = req.preferences
-    prio = req.priorities or Priorities()
+    macros = req.macros_base
+    sessions = req.sessions or []
+    food = req.food or {}
 
-    # 1) Macros base
-    kcal = mifflin_kcal(p.sex, p.age, p.height_cm, p.weight_kg, p.goal, p.days_available)
-    macros = base_macros(kcal, p.weight_kg)
-
-    # 2) Llamadas a agentes
-    agents = call_agents_as_agent(p.days_available, prefs.model_dump(), p.injuries, p.location)
-    sessions = agents.get("sessions", []) or (agents.get("plan") or {}).get("sessions", [])
-    food = call_food_agent(macros, p.diet.model_dump(), p.location)
-
-    # 3) Ajuste de macros por día en función de entreno
     factors = kcal_factors(sessions)
     per_day = {d: redistribute(macros, factors.get(d,0.95)) for d in DAY_ORDER}
 
-    # 4) Hora base
-    base_time = "07:00" if prefs.morning_or_evening=="morning" else ("19:00" if prefs.morning_or_evening=="evening" else "18:00")
-    base_time = parse_time_pref(prefs.free_text or "", fall=base_time)
+    base_time_guess = "07:00" if prefs.morning_or_evening=="morning" else ("19:00" if prefs.morning_or_evening=="evening" else "18:00")
+    base_time = parse_time_pref(prefs.free_text or "", fall=base_time_guess)
 
     by_day = {s["day"]: s for s in sessions if s.get("day")}
-
-    # 5) Construir calendario + aplicar scoring (prioridades)
-    calendar = []
+    calendar: List[CalendarDay] = []
     for d in DAY_ORDER:
         train = None
         if d in by_day:
             s = by_day[d]
-            train = {
-                "time": base_time,
-                "name": s.get("name","Session"),
-                "modality": (s.get("modality") or s.get("type") or "session"),
-                "duration_min": int(s.get("duration_min") or s.get("conditioning",{}).get("duration_min") or 45)
-            }
-        meals = meals_from_food_or_fallback(food, d, per_day[d])
-        calendar.append({
-            "day": d,
-            "train": train,
-            "meals": meals,
-            "macros_day": per_day[d],
-            "score": score_day(train, meals, prefs, prio),
-            "notes": [f"factor_kcal={factors.get(d,0.95):.2f}"]
-        })
-
-    # 6) Warnings
+            train = TrainBlock(
+                time=base_time,
+                name=s.get("name","Session"),
+                modality=(s.get("modality") or s.get("type") or "session"),
+                duration_min=int(s.get("duration_min") or s.get("conditioning",{}).get("duration_min") or 45)
+            )
+        meals_dicts = meals_from_food_or_fallback(food, d, per_day[d])
+        meals_objs = [Meal(**m) for m in meals_dicts]
+        cd = CalendarDay(
+            day=d,
+            train=train,
+            meals=meals_objs,
+            macros_day=MacrosDay(**per_day[d]),
+            score=round(score_day(train.model_dump() if train else None, meals_dicts, prefs), 2),
+            notes=[f"factor_kcal={factors.get(d,0.95):.2f}"]
+        )
+        calendar.append(cd)
     warnings = []
-    if food.get("fallback"):
-        warnings.append("FoodAgent aún no disponible (fallback).")
+    if food.get("fallback"): warnings.append("FoodAgent inyectado venía en fallback.")
+    return ComposeResp(calendar=calendar, warnings=warnings)
 
+# ====== LLM AGENT ======
+LLM_SYS_PROMPT = """You are a scheduling agent for fitness and nutrition.
+You receive:
+- a user profile,
+- preferences (including morning/evening),
+- a base daily macro target (kcal, protein_g, carbs_g, fat_g),
+- candidate training sessions for the week,
+- a food plan (basket + daily_meal_plan + coverage + weekly_cost).
+
+Your job: return a 7-day calendar with:
+- train block (if there is a session that day): time (HH:MM), name, modality, duration_min
+- 3–4 meals using provided daily_meal_plan if present; otherwise fallback 3 meals (08:30/13:30/20:30)
+- per-day macros adjusted by training (strength ~ +10%; low cardio z1/z2 +5%; other cardio +8%; no training -5%)
+- carbs should be the balancing macro (protein/fat fixed)
+- include per-day "score" in [0,1] based on time-alignment, injury safety, outdoor preference, macro coverage, and weekly cost neutrality
+- include "notes" (e.g., factor_kcal=1.10)
+
+STRICT RULES:
+- Output **ONLY** valid JSON that matches the provided JSON schema.
+- Use day keys in order: ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].
+- Times must be "07:00" for morning, "19:00" for evening, else infer from text or fallback 18:00.
+"""
+
+def _json_schema() -> Dict[str, Any]:
+    # Minimal JSON schema for validation on model side (the Python side uses Pydantic anyway)
     return {
-        "macros_base": macros,
-        "workouts": agents,
-        "food": {
-            "basket": food.get("basket",[]),
-            "daily_meal_plan": food.get("daily_meal_plan",[]),
-            "coverage": food.get("coverage",{}),
-            "weekly_cost_eur": food.get("weekly_cost_eur",0.0),
-            "sustainability_score": food.get("sustainability_score",0.0),
-            "fallback": food.get("fallback",True)
+        "type":"object",
+        "properties":{
+            "calendar":{"type":"array","minItems":7,"maxItems":7,"items":{
+                "type":"object",
+                "properties":{
+                    "day":{"type":"string"},
+                    "train":{"type":["object","null"],"properties":{
+                        "time":{"type":"string"},
+                        "name":{"type":"string"},
+                        "modality":{"type":"string"},
+                        "duration_min":{"type":"integer"}
+                    }, "required":["time","name","modality","duration_min"]},
+                    "meals":{"type":"array","items":{
+                        "type":"object",
+                        "properties":{
+                            "time":{"type":"string"},
+                            "name":{"type":"string"},
+                            "kcal":{"type":["integer","null"]},
+                            "items":{"type":["array","null"]}
+                        },
+                        "required":["time","name"]
+                    }},
+                    "macros_day":{"type":"object","properties":{
+                        "kcal":{"type":"integer"},
+                        "protein_g":{"type":"integer"},
+                        "carbs_g":{"type":"integer"},
+                        "fat_g":{"type":"integer"}
+                    }, "required":["kcal","protein_g","carbs_g","fat_g"]},
+                    "score":{"type":"number"},
+                    "notes":{"type":"array","items":{"type":"string"}}
+                },
+                "required":["day","meals","macros_day","score","notes"]
+            }},
+            "warnings":{"type":"array","items":{"type":"string"}}
         },
-        "calendar": calendar,
-        "warnings": warnings
+        "required":["calendar","warnings"]
     }
+
+def call_bedrock_claude(req: ComposeReq) -> ComposeResp:
+    if bedrock_client is None:
+        raise RuntimeError("Bedrock client not available")
+
+    user_payload = {
+        "profile": req.profile.model_dump(),
+        "preferences": req.preferences.model_dump(),
+        "macros_base": req.macros_base,
+        "sessions": req.sessions,
+        "food": req.food,
+        "day_order": DAY_ORDER
+    }
+
+    schema = _json_schema()
+    # Anthropic Claude messages format
+    body = {
+        "anthropic_version": "bedrock-2023-05-31",
+        "max_tokens": LLM_MAX_TOKENS,
+        "temperature": LLM_TEMPERATURE,
+        "system": LLM_SYS_PROMPT + "\nReturn STRICT JSON; no markdown, no extra text.",
+        "messages": [
+            {"role": "user", "content": [
+                {"type": "text", "text": "Here is the input JSON:"},
+                {"type": "text", "text": json.dumps(user_payload, ensure_ascii=False)},
+                {"type": "text", "text": "JSON schema (for structure and types):"},
+                {"type": "text", "text": json.dumps(schema)}
+            ]}
+        ]
+    }
+
+    t0 = time.time()
+    resp = bedrock_client.invoke_model(
+        modelId=BEDROCK_MODEL,
+        accept="application/json",
+        contentType="application/json",
+        body=json.dumps(body).encode("utf-8")
+    )
+    raw = resp["body"].read().decode("utf-8")
+    parsed = json.loads(raw)
+
+    # Claude-in-Bedrock: answer in parsed["content"][0]["text"]
+    text = ""
+    if isinstance(parsed, dict) and "content" in parsed and parsed["content"]:
+        text = parsed["content"][0].get("text","")
+    if not text:
+        raise RuntimeError("Empty response from LLM")
+
+    # ensure pure JSON (some models sneak code fences)
+    text = text.strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```(?:json)?", "", text).strip()
+        text = re.sub(r"```$", "", text).strip()
+
+    try:
+        obj = json.loads(text)
+    except Exception as e:
+        raise RuntimeError(f"LLM returned non-JSON: {e}")
+
+    try:
+        return ComposeResp(**obj)
+    except ValidationError as ve:
+        raise RuntimeError(f"LLM JSON failed validation: {ve}")
+
+# ====== API ======
+app = FastAPI(title="Scheduler (Agent/LLM + fallback)")
+
+@app.get("/healthz")
+def healthz():
+    return {"status":"ok","service":"scheduler","use_llm": USE_LLM}
+
+@app.post("/compose/week", response_model=ComposeResp)
+def compose_week(req: ComposeReq):
+    # 1) Try LLM
+    if USE_LLM:
+        try:
+            return call_bedrock_claude(req)
+        except Exception as e:
+            # fall through to deterministic
+            return deterministic_compose(req).model_dump() | {
+                "warnings": [f"LLM fallback: {str(e)}"]
+            }
+    # 2) Deterministic fallback (if USE_LLM disabled)
+    return deterministic_compose(req)

@@ -1,45 +1,93 @@
+version: "3.9"
+
 services:
   exercises:
-    image: python:3.11
-    working_dir: /app
-    volumes: [".:/app"]
-    command: bash -lc "pip install fastapi uvicorn pydantic boto3 && uvicorn services.exercises_planner.main:app --host 0.0.0.0 --port 8002"
+    build:
+      context: .
+      dockerfile: services/exercises_planner/Dockerfile
+    container_name: exercises
     environment:
-      AWS_REGION: ${AWS_REGION:-eu-west-1}
-      EXERCISES_BUCKET: ${EXERCISES_BUCKET:-}       # vacío = lee local data/exercises.json
-      EXERCISES_KEY: ${EXERCISES_KEY:-exercises.json}
-    ports: ["8002:8002"]
+      AWS_REGION: "eu-west-1"
+      EX_RANDOM_SEED: "42"
+      # Fuerza local (sin S3) para rápido:
+      EXERCISES_BUCKET: ""
+      EXERCISES_KEY: ""
+    ports:
+      - "8002:8002"
+    networks:
+      - hacknet
+
+  scheduler:
+    build:
+      context: .
+      dockerfile: services/scheduler/Dockerfile
+    container_name: scheduler
+    environment:
+      # URLs internas que usará el scheduler si las necesita (no es estricto)
+      AGENTS_URL: "http://exercises:8002"
+      FOOD_URL: "http://food:8001"
+      TIMEOUT_SEC: "8"
+    ports:
+      - "8003:8003"
+    networks:
+      - hacknet
+    depends_on:
+      - exercises
+      - food
 
   food:
-    image: python:3.11
-    working_dir: /app
-    volumes: [".:/app"]
-    command: bash -lc "pip install fastapi uvicorn && uvicorn mock_food:app --host 0.0.0.0 --port 8001"
-    ports: ["8001:8001"]
+    build:
+      context: .
+      dockerfile: services/grocery_shopper/Dockerfile
+    container_name: food
+    ports:
+      - "8001:8001"
+    networks:
+      - hacknet
 
   orchestrator:
-    image: python:3.11
-    working_dir: /app
-    volumes: [".:/app"]
-    command: bash -lc "pip install fastapi uvicorn pydantic requests && uvicorn services.orchestrator.main:app --host 0.0.0.0 --port 8000"
+    build:
+      context: .
+    # si tu Dockerfile del orquestador está en services/orchestrator/Dockerfile:
+    # dockerfile: services/orchestrator/Dockerfile
+    container_name: orchestrator
     environment:
+      # URLs internas (mismo naming que en Copilot)
       FOOD_AGENT_URL: "http://food:8001"
-      FOOD_TIMEOUT_SEC: "10"
-      FOOD_RETRIES: "0"
-      EXER_PLANNER_URL: "http://exercises:8002/exercises"
+      EXER_PLANNER_URL: "http://exercises:8002"
+      SCHEDULER_URL: "http://scheduler:8003"
+      APP_VERSION: "local"
+      ENVIRONMENT: "local"
+      FOOD_TIMEOUT_SEC: "8"
       EXER_TIMEOUT_SEC: "8"
+      FOOD_RETRIES: "0"
       EXER_RETRIES: "0"
-      APP_VERSION: "0.1.0"
-      ENVIRONMENT: "docker-local"
-    ports: ["8000:8000"]
-    depends_on: [exercises, food]
+    ports:
+      - "8000:8000"
+    networks:
+      - hacknet
+    depends_on:
+      - exercises
+      - scheduler
+      - food
 
   frontend:
-    image: python:3.11
-    working_dir: /app
-    volumes: [".:/app"]
-    command: bash -lc "pip install streamlit plotly pandas requests && streamlit run app-frontend/app.py --server.port 8501 --server.headless true --browser.gatherUsageStats false"
+    build:
+      context: .
+      dockerfile: app-frontend/Dockerfile
+    container_name: frontend
     environment:
+      # 👉 El frontend le pega al orquestador local
       ORCHESTRATOR_URL: "http://orchestrator:8000/orchestrator/plan"
-    ports: ["8501:8501"]
-    depends_on: [orchestrator]
+      STREAMLIT_SERVER_HEADLESS: "true"
+      STREAMLIT_BROWSER_GATHERUSAGESTATS: "false"
+    ports:
+      - "8501:8501"
+    networks:
+      - hacknet
+    depends_on:
+      - orchestrator
+
+networks:
+  hacknet:
+    driver: bridge

@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+*.log
+
+# Git
+.git/
+.gitignore
+
+# Copilot
+copilot/.workspace
+
+# Node (si tienes frontend)
+node_modules/
+npm-debug.log
+
+# Data files grandes
+*.pkl
+*.csv
+*.json.gz
+data/
+
+# AWS
+.aws/
+
+# Otros
+*.md
+README.md
+.env
+.env.*

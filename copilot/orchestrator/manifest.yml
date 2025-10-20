@@ -1,4 +1,3 @@
-# copilot/orchestrator/manifest.yml
 name: orchestrator
 type: Load Balanced Web Service
 
@@ -6,29 +5,29 @@ image:
   build:
     context: ./services/orchestrator
     dockerfile: ./services/orchestrator/Dockerfile
-  port: 8000          # <- MOVER AQUÍ
+  port: 8000
 
 http:
-  path: /api          # mejor que /orchestrator para no “duplicar” ruta
+  path: /api
   healthcheck:
     path: /healthz
     healthy_threshold: 2
     interval: 10s
     timeout: 5s
 
-network:
-  connect: true       # Service Connect para llamadas internas
-
 cpu: 256
 memory: 512
+exec: true
+network:
+  connect: true
 
 variables:
-  EXER_PLANNER_URL: "http://exercises.${COPILOT_ENVIRONMENT_NAME}.${COPILOT_APPLICATION_NAME}.local:8002"
+  SCHEDULER_URL: "http://scheduler.prod.fitness-food-app.local:8003"
+  EXER_PLANNER_URL: "http://exercises.prod.fitness-food-app.local:8002"
+  FOOD_AGENT_URL: "http://food.prod.fitness-food-app.local:8001"
   EXER_TIMEOUT_SEC: 8
   EXER_RETRIES: 0
-  FOOD_AGENT_URL:   "http://food.${COPILOT_ENVIRONMENT_NAME}.${COPILOT_APPLICATION_NAME}.local:8001"
   FOOD_TIMEOUT_SEC: 10
   FOOD_RETRIES: 0
-  SCHEDULER_URL:    "http://scheduler.${COPILOT_ENVIRONMENT_NAME}.${COPILOT_APPLICATION_NAME}.local:8003"
   APP_VERSION: 0.1.0
   ENVIRONMENT: ${COPILOT_ENVIRONMENT_NAME}
