@@ -11,4 +11,4 @@ COPY services/grocery_shopper /app/services/grocery_shopper
 ENV PYTHONPATH=/app
 
 EXPOSE 8001
-CMD ["uvicorn","services.grocery_shopper.mock_food:app","--host","0.0.0.0","--port","8001"]
+CMD ["uvicorn","services.grocery_shopper.main:app","--host","0.0.0.0","--port","8001"]

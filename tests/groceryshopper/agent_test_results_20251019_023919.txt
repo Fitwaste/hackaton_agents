@@ -1,0 +1,46 @@
+🧪 ENHANCED AGENT TESTING WITH DETAILED LOGGING
+================================================================================
+📅 Test Date: 2025-10-19 02:39:19
+🤖 Agent ID: QYN1EI0AJJ
+🔗 Alias ID: GKWXWBSWGC
+📊 Total Queries: 26
+These queries should trigger:
+1. 📚 Knowledge Base retrieval for nutritional/product info
+2. 🚀 Lambda function calls for actual supermarket inventory
+================================================================================
+
+🔍 TEST 1/26: What categories are available in the supermarket?
+----------------------------------------------------------------------
+📡 Processing response stream...
+
+
+🚀 ACTION GROUP INVOCATION DETECTED!
+   Action Group: crawlingSupermarket
+   Function: None
+   Parameters: []
+
+📥 LAMBDA RESPONSE RECEIVED:
+{
+  "action_performed": "process_grocery_request",
+  "data": {
+    "error": "Unexpected error in handler: Invalid combination of parameters or missing hint. Received: {}",
+    "action_attempted": null
+  }
+}
+
+
+🚀 ACTION GROUP INVOCATION DETECTED!
+   Action Group: crawlingSupermarket
+   Function: None
+   Parameters: []
+
+📥 LAMBDA RESPONSE RECEIVED:
+{
+  "action_performed": "process_grocery_request",
+  "data": {
+    "error": "Unexpected error in handler: Invalid combination of parameters or missing hint. Received: {}",
+    "action_attempted": null
+  }
+}
+❌ Error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+----------------------------------------------------------------------

@@ -1,8 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.eggs/
+*.ipynb_checkpoints
+
+# Datos/exports (ajústalo si quieres mantenerlos):
+services/grocery_shopper/exports/
+services/grocery_shopper/data/exports/
+services/grocery_shopper/data/data_openfoodfacts/*.parquet
+
 .venv
 grocery_shopper/__pycache__/
 
-grocery_shopper/data
-grocery_shopper/exports
+servi   ces/grocery_shopper/data/exports
+services/grocery_shopper/exports
 .env
 
 aws/

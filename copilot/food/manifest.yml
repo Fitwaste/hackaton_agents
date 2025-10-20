@@ -3,11 +3,24 @@ type: Backend Service
 
 image:
   build:
-    context: .
-    dockerfile: services/grocery_shopper/Dockerfile
-  port: 8001
+    dockerfile: ./services/grocery_shopper/Dockerfile
+    context: ./services/grocery_shopper
+port: 8001
 
 cpu: 256
 memory: 512
-count: 1
-exec: true
+
+variables:
+  AWS_REGION: "eu-west-1"
+  DEFAULT_BUDGET_EUR_PER_WEEK: "45"
+  DEFAULT_CITY: "Barcelona"
+  NUTRITION_WEIGHT: "0.4"
+  PRICE_WEIGHT: "0.3"
+  EXPIRY_WEIGHT: "0.3"
+  LOG_LEVEL: "INFO"
+  RANDOM_SEED: "42"
+
+# Uncomment to use S3 for data storage
+# secrets:
+#   PRODUCTS_BUCKET: /copilot/${COPILOT_APPLICATION_NAME}/${COPILOT_ENVIRONMENT_NAME}/secrets/PRODUCTS_BUCKET
+#   NUTRITION_BUCKET: /copilot/${COPILOT_APPLICATION_NAME}/${COPILOT_ENVIRONMENT_NAME}/secrets/NUTRITION_BUCKET

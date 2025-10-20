@@ -1,0 +1,174 @@
+🧪 ENHANCED AGENT TESTING WITH DETAILED LOGGING
+================================================================================
+📅 Test Date: 2025-10-19 00:56:56
+🤖 Agent ID: QYN1EI0AJJ
+🔗 Alias ID: ILXVGUIVFC
+📊 Total Queries: 26
+These queries should trigger:
+1. 📚 Knowledge Base retrieval for nutritional/product info
+2. 🚀 Lambda function calls for actual supermarket inventory
+================================================================================
+
+🔍 TEST 1/26: What categories are available in the supermarket?
+----------------------------------------------------------------------
+📡 Processing response stream...
+
+
+🚀 ACTION GROUP INVOCATION DETECTED!
+   Action Group: crawlingSupermarket
+   Function: None
+   Parameters: []
+
+📥 LAMBDA RESPONSE RECEIVED:
+{
+  "error": "Unexpected error: Invalid or missing action: None. Valid actions from OpenAPI: list_categories, get_category_details, get_products, search_products"
+}
+
+
+🚀 ACTION GROUP INVOCATION DETECTED!
+   Action Group: crawlingSupermarket
+   Function: None
+   Parameters: []
+
+📥 LAMBDA RESPONSE RECEIVED:
+{
+  "error": "Unexpected error: Invalid or missing action: None. Valid actions from OpenAPI: list_categories, get_category_details, get_products, search_products"
+}
+ I'm sorry, but there was an unexpected error while trying to retrieve the list of categories. Please try again later.  
+
+📊 DETAILED SUMMARY FOR QUERY 1:
+============================================================
+   🎯 Query: What categories are available in the supermarket?
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ✅ YES
+   📊 Action Group Invocations: 2
+   🎉 SUCCESS: Agent used your Lambda function!
+      - Called None in crawlingSupermarket
+      - Called None in crawlingSupermarket
+   ⚠️ PARTIAL: Called Lambda but didn't use KB
+   📝 Agent Response Length: 120 characters
+----------------------------------------------------------------------
+
+🔍 TEST 2/26: Can you show me all the main product categories?
+----------------------------------------------------------------------
+📡 Processing response stream...
+
+
+🚀 ACTION GROUP INVOCATION DETECTED!
+   Action Group: crawlingSupermarket
+   Function: None
+   Parameters: []
+
+📥 LAMBDA RESPONSE RECEIVED:
+{
+  "error": "Unexpected error: Invalid or missing action: None. Valid actions from OpenAPI: list_categories, get_category_details, get_products, search_products"
+}
+
+
+I encountered an error while trying to retrieve the main product categories. Please try again or provide more details if possible.
+
+ 
+
+📊 DETAILED SUMMARY FOR QUERY 2:
+============================================================
+   🎯 Query: Can you show me all the main product categories?
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ✅ YES
+   📊 Action Group Invocations: 1
+   🎉 SUCCESS: Agent used your Lambda function!
+      - Called None in crawlingSupermarket
+   ⚠️ PARTIAL: Called Lambda but didn't use KB
+   📝 Agent Response Length: 135 characters
+----------------------------------------------------------------------
+
+🔍 TEST 3/26: I want high protein products for muscle building
+----------------------------------------------------------------------
+📡 Processing response stream...
+
+
+🚀 ACTION GROUP INVOCATION DETECTED!
+   Action Group: crawlingSupermarket
+   Function: None
+   Parameters: []
+
+📥 LAMBDA RESPONSE RECEIVED:
+{
+  "error": "Unexpected error: Invalid or missing action: None. Valid actions from OpenAPI: list_categories, get_category_details, get_products, search_products"
+}
+
+
+🚀 ACTION GROUP INVOCATION DETECTED!
+   Action Group: crawlingSupermarket
+   Function: None
+   Parameters: []
+
+📥 LAMBDA RESPONSE RECEIVED:
+{
+  "error": "Unexpected error: Invalid or missing action: None. Valid actions from OpenAPI: list_categories, get_category_details, get_products, search_products"
+}
+
+
+I'm sorry, but there was an unexpected error while trying to search for high protein products for muscle building. Please try again or provide more specific keywords.
+
+ 
+
+📊 DETAILED SUMMARY FOR QUERY 3:
+============================================================
+   🎯 Query: I want high protein products for muscle building
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ✅ YES
+   📊 Action Group Invocations: 2
+   🎉 SUCCESS: Agent used your Lambda function!
+      - Called None in crawlingSupermarket
+      - Called None in crawlingSupermarket
+   ⚠️ PARTIAL: Called Lambda but didn't use KB
+   📝 Agent Response Length: 171 characters
+----------------------------------------------------------------------
+
+🔍 TEST 4/26: Find me protein-rich foods like meat, fish, and eggs
+----------------------------------------------------------------------
+📡 Processing response stream...
+
+
+🚀 ACTION GROUP INVOCATION DETECTED!
+   Action Group: crawlingSupermarket
+   Function: None
+   Parameters: []
+
+📥 LAMBDA RESPONSE RECEIVED:
+{
+  "error": "Unexpected error: Invalid or missing action: None. Valid actions from OpenAPI: list_categories, get_category_details, get_products, search_products"
+}
+
+
+🚀 ACTION GROUP INVOCATION DETECTED!
+   Action Group: crawlingSupermarket
+   Function: None
+   Parameters: []
+
+📥 LAMBDA RESPONSE RECEIVED:
+{
+  "error": "Unexpected error: Invalid or missing action: None. Valid actions from OpenAPI: list_categories, get_category_details, get_products, search_products"
+}
+
+
+I encountered an error while trying to find protein-rich foods. Please try again or provide more details.
+
+ 
+
+📊 DETAILED SUMMARY FOR QUERY 4:
+============================================================
+   🎯 Query: Find me protein-rich foods like meat, fish, and eggs
+   📚 Knowledge Base Used: ❌ NO
+   🚀 Lambda Function Called: ✅ YES
+   📊 Action Group Invocations: 2
+   🎉 SUCCESS: Agent used your Lambda function!
+      - Called None in crawlingSupermarket
+      - Called None in crawlingSupermarket
+   ⚠️ PARTIAL: Called Lambda but didn't use KB
+   📝 Agent Response Length: 110 characters
+----------------------------------------------------------------------
+
+🔍 TEST 5/26: Search for products with high protein content
+----------------------------------------------------------------------
+📡 Processing response stream...
