@@ -1,0 +1,47 @@
+{
+  "timestamp": "20251018_231328",
+  "agent_id": "QYN1EI0AJJ",
+  "agent_alias_id": "ILXVGUIVFC",
+  "agent_info": null,
+  "alias_info": null,
+  "action_groups": [
+    {
+      "agentId": "QYN1EI0AJJ",
+      "agentVersion": "DRAFT",
+      "actionGroupId": "ERY2XW7EZV",
+      "actionGroupName": "crawlingSupermarket",
+      "clientToken": "6b2029ac-e34e-4d9c-be5f-d79e83e76a56",
+      "description": "This action group provides access to current supermarket inventory and categories. Use these functions AFTER consulting the knowledge base to find products that match customer requirements.",
+      "createdAt": "2025-10-16T19:23:51.694190+00:00",
+      "updatedAt": "2025-10-18T20:56:56.785002+00:00",
+      "actionGroupExecutor": {
+        "lambda": "arn:aws:lambda:eu-west-3:033995042753:function:crawlingSupermarket-r3xb3"
+      },
+      "apiSchema": {
+        "payload": "{\r\n  \"openapi\": \"3.0.0\",\r\n  \"info\": {\r\n    \"title\": \"Mercadona Supermarket API\",\r\n    \"description\": \"API for searching Mercadona products and categories\",\r\n    \"version\": \"1.0.0\"\r\n  },\r\n  \"paths\": {\r\n    \"/search-products\": {\r\n      \"post\": {\r\n        \"summary\": \"Search for products using keywords\",\r\n        \"description\": \"Find products in the supermarket inventory using natural language keywords\",\r\n        \"operationId\": \"search_products\",\r\n        \"requestBody\": {\r\n          \"required\": true,\r\n          \"content\": {\r\n            \"application/json\": {\r\n              \"schema\": {\r\n                \"type\": \"object\",\r\n                \"properties\": {\r\n                  \"keywords\": {\r\n                    \"type\": \"string\",\r\n                    \"description\": \"Comma-separated keywords to search for products\"\r\n                  },\r\n                  \"max_results\": {\r\n                    \"type\": \"integer\",\r\n                    \"default\": 10,\r\n                    \"minimum\": 1,\r\n                    \"maximum\": 50,\r\n                    \"description\": \"Maximum number of products to return\"\r\n                  }\r\n                },\r\n                \"required\": [\"keywords\"]\r\n              }\r\n            }\r\n          }\r\n        },\r\n        \"responses\": {\r\n          \"200\": {\r\n            \"description\": \"Successful response with matching products\",\r\n            \"content\": {\r\n              \"application/json\": {\r\n                \"schema\": {\r\n                  \"type\": \"object\",\r\n                  \"properties\": {\r\n                    \"action\": {\r\n                      \"type\": \"string\"\r\n                    },\r\n                    \"products\": {\r\n                      \"type\": \"array\",\r\n                      \"items\": {\r\n                        \"type\": \"object\"\r\n                      }\r\n                    }\r\n                  }\r\n                }\r\n              }\r\n            }\r\n          }\r\n        }\r\n      }\r\n    },\r\n    \"/categories\": {\r\n      \"get\": {\r\n        \"summary\": \"List all available categories\",\r\n        \"description\": \"Get all main categories available in the supermarket\",\r\n        \"operationId\": \"list_categories\",\r\n        \"responses\": {\r\n          \"200\": {\r\n            \"description\": \"List of all available product categories\",\r\n            \"content\": {\r\n              \"application/json\": {\r\n                \"schema\": {\r\n                  \"type\": \"object\",\r\n                  \"properties\": {\r\n                    \"action\": {\r\n                      \"type\": \"string\"\r\n                    },\r\n                    \"categories\": {\r\n                      \"type\": \"array\",\r\n                      \"items\": {\r\n                        \"type\": \"object\"\r\n                      }\r\n                    }\r\n                  }\r\n                }\r\n              }\r\n            }\r\n          }\r\n        }\r\n      }\r\n    },\r\n    \"/category-details\": {\r\n      \"post\": {\r\n        \"summary\": \"Get category details\",\r\n        \"description\": \"Get detailed information about a specific category including subcategories\",\r\n        \"operationId\": \"get_category_details\",\r\n        \"requestBody\": {\r\n          \"required\": true,\r\n          \"content\": {\r\n            \"application/json\": {\r\n              \"schema\": {\r\n                \"type\": \"object\",\r\n                \"properties\": {\r\n                  \"category_id\": {\r\n                    \"type\": \"string\",\r\n                    \"description\": \"ID of the category to retrieve details for\"\r\n                  }\r\n                },\r\n                \"required\": [\"category_id\"]\r\n              }\r\n            }\r\n          }\r\n        },\r\n        \"responses\": {\r\n          \"200\": {\r\n            \"description\": \"Detailed information about the specified category\",\r\n            \"content\": {\r\n              \"application/json\": {\r\n                \"schema\": {\r\n                  \"type\": \"object\",\r\n                  \"properties\": {\r\n                    \"action\": {\r\n                      \"type\": \"string\"\r\n                    },\r\n                    \"category\": {\r\n                      \"type\": \"object\"\r\n                    }\r\n                  }\r\n                }\r\n              }\r\n            }\r\n          }\r\n        }\r\n      }\r\n    },\r\n    \"/category-products\": {\r\n      \"post\": {\r\n        \"summary\": \"Get products from a category\",\r\n        \"description\": \"Get all products available in a specific category\",\r\n        \"operationId\": \"get_products\",\r\n        \"requestBody\": {\r\n          \"required\": true,\r\n          \"content\": {\r\n            \"application/json\": {\r\n              \"schema\": {\r\n                \"type\": \"object\",\r\n                \"properties\": {\r\n                  \"category_id\": {\r\n                    \"type\": \"string\",\r\n                    \"description\": \"ID of the category to get products from\"\r\n                  }\r\n                },\r\n                \"required\": [\"category_id\"]\r\n              }\r\n            }\r\n          }\r\n        },\r\n        \"responses\": {\r\n          \"200\": {\r\n            \"description\": \"All products available in the specified category\",\r\n            \"content\": {\r\n              \"application/json\": {\r\n                \"schema\": {\r\n                  \"type\": \"object\",\r\n                  \"properties\": {\r\n                    \"action\": {\r\n                      \"type\": \"string\"\r\n                    },\r\n                    \"products\": {\r\n                      \"type\": \"array\",\r\n                      \"items\": {\r\n                        \"type\": \"object\"\r\n                      }\r\n                    }\r\n                  }\r\n                }\r\n              }\r\n            }\r\n          }\r\n        }\r\n      }\r\n    }\r\n  }\r\n}"
+      },
+      "actionGroupState": "ENABLED"
+    }
+  ],
+  "knowledge_bases": [],
+  "diagnosis": {
+    "critical_issues": [
+      "Agent returning 'Sorry, I am unable to assist' for all queries",
+      "100% failure rate in testing",
+      "APIPath mismatch errors in Lambda responses",
+      "Zero Knowledge Base usage"
+    ],
+    "likely_causes": [
+      "Restrictive agent instructions",
+      "Lambda response format incompatibility",
+      "Action group configuration issues",
+      "Knowledge base connection problems"
+    ],
+    "recommended_fixes": [
+      "Update Lambda response format with correct apiPath values",
+      "Rewrite agent instructions to be more permissive",
+      "Verify and fix knowledge base connections",
+      "Create new agent alias after fixes"
+    ]
+  }
+}
