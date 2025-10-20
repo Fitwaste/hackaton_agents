@@ -1,49 +1,38 @@
 name: scheduler
-type: Backend Service
+type: Load Balanced Web Service
 
 image:
   build:
     context: ./services/scheduler
     dockerfile: ./services/scheduler/Dockerfile
-port: 8003
-
-cpu: 256
-memory: 512
-count: 1
-exec: true
-
-# No exponemos HTTP público; es interno.
-# Lo dejamos con connect:true (no molesta aunque Service Connect no funcione).
-network:
-  connect: true
-
-healthcheck:
-  path: /healthz
   port: 8003
-  healthy_threshold: 2
-  interval: 10s
-  timeout: 5s
 
+http:
+  path: /scheduler
+  healthcheck:
+    path: /healthz
+
+cpu: 512
+memory: 1024
+count: 1
+
+# 🔑 Variables de entorno (incluye los IDs directamente)
 variables:
-  # === Agente LLM (Bedrock) ===
-  USE_LLM: "true"
+  USE_BEDROCK_AGENT: "true"
   AWS_REGION: "eu-west-1"
-  BEDROCK_MODEL: "amazon.titan-text-lite-v1"  # modelo “normalito” y barato
-  LLM_MAX_TOKENS: "1500"
-  LLM_TEMPERATURE: "0.2"
-  LLM_TIMEOUT_SEC: "15"
-
-  # === Timeouts HTTP internos del scheduler ===
-  TIMEOUT_SEC: "10"
-
-  # === NO TOCAR: siguen tus endpoints internos ===
-  FOOD_URL:   "http://food.prod.fitness-food-app.local:8001"
+  TIMEOUT_SEC: "30"
+  FOOD_URL: "http://food.prod.fitness-food-app.local:8001"
   AGENTS_URL: "http://exercises.prod.fitness-food-app.local:8002"
+  BEDROCK_AGENT_ID: "8MHPYRHRG9"
+  BEDROCK_AGENT_ALIAS_ID: "14IZGLLUV2"
 
+# 🔐 Permisos IAM (para el TaskRole)
 permissions:
   statements:
+    # Bedrock permissions
     - effect: allow
       actions:
+        - bedrock:InvokeAgent
         - bedrock:InvokeModel
       resources:
         - "*"

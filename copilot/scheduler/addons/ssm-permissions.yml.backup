@@ -1,0 +1,34 @@
+Parameters:
+  App:
+    Type: String
+    Description: Your application's name.
+  Env:
+    Type: String
+    Description: The environment name your service is being deployed to.
+  Name:
+    Type: String
+    Description: The name of the service being deployed.
+
+Resources:
+  # Política para permitir leer los parámetros de SSM
+  SSMParameterPolicy:
+    Type: AWS::IAM::Policy
+    Properties:
+      PolicyName: !Sub ${Name}-SSMParameterAccess
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action:
+              - ssm:GetParameters
+              - ssm:GetParameter
+            Resource:
+              - !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/copilot/${App}/${Env}/secrets/BEDROCK_AGENT_ID
+              - !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/copilot/${App}/${Env}/secrets/BEDROCK_AGENT_ALIAS_ID
+      Roles:
+        - !Ref ExecutionRole
+
+Outputs:
+  SSMParameterPolicyArn:
+    Description: ARN of the SSM Parameter access policy
+    Value: !Ref SSMParameterPolicy

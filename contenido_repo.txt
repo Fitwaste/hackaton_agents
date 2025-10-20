@@ -649,307 +649,896 @@ plotly==5.24.1
 
 
 ################################################################################
-# Archivo: services\__init__.py
-# Path completo: .\services\__init__.py
+# Archivo: copilot\.workspace
+# Path completo: .\copilot\.workspace
 ################################################################################
 
+application: fitness-food-app
 
 
 
 ################################################################################
-# Archivo: services\exercises_planner\Dockerfile
-# Path completo: .\services\exercises_planner\Dockerfile
+# Archivo: copilot\environments\prod\manifest.yml
+# Path completo: .\copilot\environments\prod\manifest.yml
+################################################################################
+
+# The manifest for the "prod" environment.
+# Read the full specification for the "Environment" type at:
+#  https://aws.github.io/copilot-cli/docs/manifest/environment/
+
+# Your environment name will be used in naming your resources like VPC, cluster, etc.
+name: prod
+type: Environment
+
+# Import your own VPC and subnets or configure how they should be created.
+# network:
+#   vpc:
+#     id:
+
+# Configure the load balancers in your environment, once created.
+# http:
+#   public:
+#   private:
+
+# Configure observability for your environment resources.
+observability:
+  container_insights: false
+
+
+
+################################################################################
+# Archivo: copilot\environments\prod\addons\bedrock-agent.yml
+# Path completo: .\copilot\environments\prod\addons\bedrock-agent.yml
+################################################################################
+
+# Copilot Addon for Bedrock Agent and Knowledge Base
+# File: copilot/environments/prod/addons/bedrock-agent.yml
+
+Parameters:
+  App:
+    Type: String
+    Description: Your application's name.
+  Env:
+    Type: String
+    Description: The environment name your service, frontend service, is being deployed to.
+
+Resources:
+  # S3 Bucket for Knowledge Base Data
+  GroceryKnowledgeBaseBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub ${App}-${Env}-grocery-knowledge-base
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      VersioningConfiguration:
+        Status: Enabled
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+  # IAM Role for Bedrock Knowledge Base
+  BedrockKnowledgeBaseRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub ${App}-${Env}-bedrock-kb-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: bedrock.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+      Policies:
+        - PolicyName: S3AccessPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:ListBucket
+                Resource:
+                  - !GetAtt GroceryKnowledgeBaseBucket.Arn
+                  - !Sub "${GroceryKnowledgeBaseBucket.Arn}/*"
+        - PolicyName: BedrockFoundationModelPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - bedrock:InvokeModel
+                Resource: 
+                  - !Sub "arn:aws:bedrock:${AWS::Region}::foundation-model/amazon.titan-embed-text-v1"
+                  - !Sub "arn:aws:bedrock:${AWS::Region}::foundation-model/amazon.titan-embed-text-v2:0"
+
+  # IAM Role for Bedrock Agent
+  BedrockAgentRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub ${App}-${Env}-bedrock-agent-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: bedrock.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+      Policies:
+        - PolicyName: BedrockFoundationModelPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - bedrock:InvokeModel
+                Resource: 
+                  - !Sub "arn:aws:bedrock:${AWS::Region}::foundation-model/anthropic.claude-3-sonnet-20240229-v1:0"
+                  - !Sub "arn:aws:bedrock:${AWS::Region}::foundation-model/amazon.nova-lite-v1:0"
+        - PolicyName: BedrockKnowledgeBasePolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - bedrock:Retrieve
+                  - bedrock:RetrieveAndGenerate
+                Resource: !Sub "arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:knowledge-base/*"
+
+  # Lambda Function to Upload Data to S3
+  UploadDataFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub ${App}-${Env}-upload-grocery-data
+      Runtime: python3.11
+      Handler: index.handler
+      Role: !GetAtt UploadDataRole.Arn
+      Timeout: 300
+      Code:
+        ZipFile: |
+          import boto3
+          import json
+          import urllib3
+          import os
+          
+          def handler(event, context):
+              try:
+                  s3 = boto3.client('s3')
+                  bucket_name = event['BucketName']
+                  
+                  # Sample JSONL data for knowledge base
+                  sample_data = [
+                      {
+                          "id": "supermarket_es_1",
+                          "text": "Producto: carrefour-es | Category: el_mercado_panaderia_bolleria_y_pasteleria_bolleria_tradicional | Name: Croissant de mantequilla Carrefour 8 ud | Price: 2.3 | Reference Price: 0.29 | Reference Unit: ud | Insert Date: 2021-02-02 12:00:00",
+                          "metadata": {
+                              "source": "spanish_supermarket_dataset",
+                              "product_name": "carrefour-es",
+                              "category": "grocery",
+                              "language": "es",
+                              "dataset": "Data-Market/productos-de-supermercados"
+                          }
+                      },
+                      {
+                          "id": "supermarket_es_2", 
+                          "text": "Producto: mercadona-es | Category: zumos_fruta_variada | Name: Zumo tropical Hacendado | Description: Brick | Price: 0.9 | Reference Price: 0.9 | Reference Unit: L | Insert Date: 2020-12-02 12:00:00",
+                          "metadata": {
+                              "source": "spanish_supermarket_dataset",
+                              "product_name": "mercadona-es",
+                              "category": "grocery", 
+                              "language": "es",
+                              "dataset": "Data-Market/productos-de-supermercados"
+                          }
+                      }
+                  ]
+                  
+                  # Convert to JSONL format
+                  jsonl_content = '\n'.join([json.dumps(item) for item in sample_data])
+                  
+                  # Upload to S3
+                  s3.put_object(
+                      Bucket=bucket_name,
+                      Key='grocery-data/products.jsonl',
+                      Body=jsonl_content.encode('utf-8'),
+                      ContentType='application/jsonl'
+                  )
+                  
+                  return {
+                      'statusCode': 200,
+                      'body': json.dumps({
+                          'message': 'Data uploaded successfully',
+                          'bucket': bucket_name,
+                          'key': 'grocery-data/products.jsonl'
+                      })
+                  }
+                  
+              except Exception as e:
+                  print(f"Error: {str(e)}")
+                  return {
+                      'statusCode': 500,
+                      'body': json.dumps({'error': str(e)})
+                  }
+
+  # IAM Role for Upload Lambda
+  UploadDataRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: S3UploadPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:PutObject
+                  - s3:PutObjectAcl
+                Resource: !Sub "${GroceryKnowledgeBaseBucket.Arn}/*"
+
+  # Custom Resource to Trigger Data Upload
+  TriggerDataUpload:
+    Type: AWS::CloudFormation::CustomResource
+    Properties:
+      ServiceToken: !GetAtt UploadDataFunction.Arn
+      BucketName: !Ref GroceryKnowledgeBaseBucket
+
+  # SSM Parameters for configuration
+  AgentBucketParameter:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: !Sub /copilot/${App}/${Env}/secrets/GROCERY_KNOWLEDGE_BASE_BUCKET
+      Type: String
+      Value: !Ref GroceryKnowledgeBaseBucket
+      Description: S3 bucket for Bedrock Knowledge Base data
+
+  BedrockKnowledgeBaseRoleParameter:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: !Sub /copilot/${App}/${Env}/secrets/BEDROCK_KB_ROLE_ARN
+      Type: String
+      Value: !GetAtt BedrockKnowledgeBaseRole.Arn
+      Description: IAM Role ARN for Bedrock Knowledge Base
+
+  BedrockAgentRoleParameter:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: !Sub /copilot/${App}/${Env}/secrets/BEDROCK_AGENT_ROLE_ARN
+      Type: String
+      Value: !GetAtt BedrockAgentRole.Arn
+      Description: IAM Role ARN for Bedrock Agent
+
+Outputs:
+  GroceryKnowledgeBaseBucket:
+    Description: S3 bucket for Knowledge Base data
+    Value: !Ref GroceryKnowledgeBaseBucket
+    Export:
+      Name: !Sub ${App}-${Env}-GroceryKnowledgeBaseBucket
+
+  BedrockKnowledgeBaseRoleArn:
+    Description: IAM Role ARN for Bedrock Knowledge Base
+    Value: !GetAtt BedrockKnowledgeBaseRole.Arn
+    Export:
+      Name: !Sub ${App}-${Env}-BedrockKnowledgeBaseRoleArn
+
+  BedrockAgentRoleArn:
+    Description: IAM Role ARN for Bedrock Agent
+    Value: !GetAtt BedrockAgentRole.Arn
+    Export:
+      Name: !Sub ${App}-${Env}-BedrockAgentRoleArn
+
+  DataUploadStatus:
+    Description: Status of data upload to S3
+    Value: !Ref TriggerDataUpload
+
+
+################################################################################
+# Archivo: copilot\exercises\manifest.yml
+# Path completo: .\copilot\exercises\manifest.yml
+################################################################################
+
+# copilot/exercises/manifest.yml
+name: exercises
+type: Backend Service
+
+image:
+  build:
+    context: .
+    dockerfile: ./services/exercises_planner/Dockerfile
+  port: 8002
+
+cpu: 512
+memory: 1024
+count: 1
+
+variables:
+  AWS_REGION: eu-west-1
+  EXERCISES_BUCKET: hackathon-exercises-1760825496
+  EXERCISES_KEY: exercises/exercises.json
+  EMBEDDINGS_KEY: exercises/embeddings.pkl
+  BEDROCK_EMBEDDING_MODEL: amazon.titan-embed-text-v2:0
+  PORT: 8002
+
+exec: true
+
+
+################################################################################
+# Archivo: copilot\food\manifest.yml
+# Path completo: .\copilot\food\manifest.yml
+################################################################################
+
+name: food
+type: Backend Service
+
+image:
+  build:
+    dockerfile: ./services/grocery_shopper/Dockerfile
+    context: ./services/grocery_shopper
+port: 8001
+
+cpu: 256
+memory: 512
+
+variables:
+  AWS_REGION: "eu-west-1"
+  DEFAULT_BUDGET_EUR_PER_WEEK: "45"
+  DEFAULT_CITY: "Barcelona"
+  NUTRITION_WEIGHT: "0.4"
+  PRICE_WEIGHT: "0.3"
+  EXPIRY_WEIGHT: "0.3"
+  LOG_LEVEL: "INFO"
+  RANDOM_SEED: "42"
+
+# Uncomment to use S3 for data storage
+# secrets:
+#   PRODUCTS_BUCKET: /copilot/${COPILOT_APPLICATION_NAME}/${COPILOT_ENVIRONMENT_NAME}/secrets/PRODUCTS_BUCKET
+#   NUTRITION_BUCKET: /copilot/${COPILOT_APPLICATION_NAME}/${COPILOT_ENVIRONMENT_NAME}/secrets/NUTRITION_BUCKET
+
+
+
+################################################################################
+# Archivo: copilot\frontend\manifest.yml
+# Path completo: .\copilot\frontend\manifest.yml
+################################################################################
+
+name: frontend
+type: Load Balanced Web Service
+
+http:
+  path: '/'
+  healthcheck:
+    path: /
+    grace_period: 30s
+
+image:
+  build: app-frontend\Dockerfile
+  port: 8501
+
+cpu: 256
+memory: 512
+count: 1
+exec: true
+network:
+  connect: true
+
+variables:
+  ORCHESTRATOR_URL: http://fitnes-Publi-0x8xDXJ52evv-928484117.eu-west-1.elb.amazonaws.com/api/orchestrator/plan
+
+
+################################################################################
+# Archivo: copilot\orchestrator\manifest.yml
+# Path completo: .\copilot\orchestrator\manifest.yml
+################################################################################
+
+name: orchestrator
+type: Load Balanced Web Service
+
+image:
+  build:
+    context: ./services/orchestrator
+    dockerfile: ./services/orchestrator/Dockerfile
+  port: 8000
+
+http:
+  path: /api
+  healthcheck:
+    path: /healthz
+    healthy_threshold: 2
+    interval: 10s
+    timeout: 5s
+
+cpu: 256
+memory: 512
+exec: true
+network:
+  connect: true
+
+variables:
+  SCHEDULER_URL: "http://scheduler.prod.fitness-food-app.local:8003"
+  EXER_PLANNER_URL: "http://exercises.prod.fitness-food-app.local:8002"
+  FOOD_AGENT_URL: "http://food.prod.fitness-food-app.local:8001"
+  EXER_TIMEOUT_SEC: 8
+  EXER_RETRIES: 0
+  FOOD_TIMEOUT_SEC: 10
+  FOOD_RETRIES: 0
+  APP_VERSION: 0.1.0
+  ENVIRONMENT: ${COPILOT_ENVIRONMENT_NAME}
+
+
+################################################################################
+# Archivo: copilot\scheduler\manifest.yml
+# Path completo: .\copilot\scheduler\manifest.yml
+################################################################################
+
+name: scheduler
+type: Backend Service
+
+image:
+  build:
+    context: ./services/scheduler
+    dockerfile: ./services/scheduler/Dockerfile
+port: 8003
+
+cpu: 256
+memory: 512
+count: 1
+exec: true
+
+# No exponemos HTTP público; es interno.
+# Lo dejamos con connect:true (no molesta aunque Service Connect no funcione).
+network:
+  connect: true
+
+healthcheck:
+  path: /healthz
+  port: 8003
+  healthy_threshold: 2
+  interval: 10s
+  timeout: 5s
+
+variables:
+  # === Agente LLM (Bedrock) ===
+  USE_LLM: "true"
+  AWS_REGION: "eu-west-1"
+  BEDROCK_MODEL: "amazon.titan-text-lite-v1"  # modelo “normalito” y barato
+  LLM_MAX_TOKENS: "1500"
+  LLM_TEMPERATURE: "0.2"
+  LLM_TIMEOUT_SEC: "15"
+
+  # === Timeouts HTTP internos del scheduler ===
+  TIMEOUT_SEC: "10"
+
+  # === NO TOCAR: siguen tus endpoints internos ===
+  FOOD_URL:   "http://food.prod.fitness-food-app.local:8001"
+  AGENTS_URL: "http://exercises.prod.fitness-food-app.local:8002"
+
+permissions:
+  statements:
+    - effect: allow
+      actions:
+        - bedrock:InvokeModel
+      resources:
+        - "*"
+
+
+
+################################################################################
+# Archivo: services\scheduler\Dockerfile
+# Path completo: .\services\scheduler\Dockerfile
 ################################################################################
 
 FROM python:3.11-slim
 WORKDIR /app
 COPY requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r /app/requirements.txt
-COPY . /app/services/exercises_planner
+COPY . /app/services/scheduler
 ENV PYTHONUNBUFFERED=1
-EXPOSE 8002
-CMD ["uvicorn", "services.exercises_planner.main:app", "--host", "0.0.0.0", "--port", "8002"]
+EXPOSE 8003
+CMD ["uvicorn", "services.scheduler.main:app", "--host", "0.0.0.0", "--port", "8003"]
 
 
 
 ################################################################################
-# Archivo: services\exercises_planner\main.py
-# Path completo: .\services\exercises_planner\main.py
+# Archivo: services\scheduler\main.py
+# Path completo: .\services\scheduler\main.py
 ################################################################################
 
-from fastapi import FastAPI
-from pydantic import BaseModel
+# services/scheduler/main.py
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field, ValidationError
 from typing import List, Dict, Any, Optional
-import os, json, re, random, statistics
-from services.exercises_planner import settings
+import os, re, json, time
 
-# ----------------- data loader (local o S3) -----------------
-def load_exercises() -> List[Dict[str,Any]]:
-    if settings.EXERCISES_BUCKET:
+# ====== CONFIG ======
+USE_LLM            = os.getenv("USE_LLM", "true").lower() == "true"
+AWS_REGION         = os.getenv("AWS_REGION", "eu-west-1")
+BEDROCK_MODEL      = os.getenv("BEDROCK_MODEL", "anthropic.claude-3-5-sonnet-20241022-v2:0")
+LLM_MAX_TOKENS     = int(os.getenv("LLM_MAX_TOKENS", "2200"))
+LLM_TEMPERATURE    = float(os.getenv("LLM_TEMPERATURE", "0.2"))
+LLM_TIMEOUT_SEC    = int(os.getenv("LLM_TIMEOUT_SEC", "15"))
+
+# Dependencias opcionales (solo si USE_LLM)
+bedrock_client = None
+if USE_LLM:
+    try:
         import boto3
-        s3 = boto3.client("s3", region_name=settings.AWS_REGION)
-        obj = s3.get_object(Bucket=settings.EXERCISES_BUCKET, Key=settings.EXERCISES_KEY)
-        return json.loads(obj["Body"].read())
-    here = os.path.dirname(__file__)
-    with open(os.path.join(here, "data", "exercises.json"), "r", encoding="utf-8") as f:
-        return json.load(f)
+        bedrock_client = boto3.client("bedrock-runtime", region_name=AWS_REGION)
+    except Exception:
+        bedrock_client = None
 
-# ----------------- RAG simple -----------------
-TOKEN_RE = re.compile(r"[a-záéíóúüñ0-9']+")
+# ====== MODELOS I/O ======
+DAY_ORDER = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]
 
-def tokenize(txt: str) -> List[str]:
-    return [t for t in TOKEN_RE.findall((txt or "").lower()) if len(t) > 2]
+class Diet(BaseModel):
+    preferences: List[str] = []
+    exclusions: List[str] = []
+    budget_eur_per_week: int = 45
 
-def score_item(item: Dict[str,Any], q_tokens: List[str], likes: List[str], time_pref: str, injuries: List[str]) -> float:
-    inj_text = " ".join([i.lower() for i in injuries or []])
-    for c in item.get("contraindications", []):
-        if c and c.lower() in inj_text:
-            return -1e9
-
-    searchable = " ".join([
-        item.get("name",""), " ".join(item.get("tags",[])),
-        item.get("modality",""), item.get("intensity","")
-    ]).lower()
-    tokens_item = set(tokenize(searchable))
-
-    overlap    = len(tokens_item & set(q_tokens))
-    like_bonus = 3 if item.get("modality","") in set(likes or []) else 0
-    time_bonus = 1 if time_pref and time_pref in tokens_item else 0
-
-    outdoor_bias = 0
-    if any(w in q_tokens for w in ["montaña","trail","exterior","parque","outdoor"]):
-        outdoor_bias = 1 if not item.get("indoor", False) else -1
-
-    return overlap + like_bonus + time_bonus + outdoor_bias
-
-def pick_for_days(days: List[str], items: List[Dict[str,Any]], query: str, likes: List[str], time_pref: str, injuries: List[str]) -> List[Dict[str,Any]]:
-    random.seed(settings.EX_RANDOM_SEED)
-    q_tokens = tokenize(query or "")
-    scored = [(score_item(it, q_tokens, likes, time_pref, injuries), it) for it in items]
-    scored = [x for x in scored if x[0] > -1e5]
-    scored.sort(key=lambda x: (x[0] + random.random()*0.05), reverse=True)
-
-    plan = []
-    i = 0
-    for d in days:
-        pick = None
-        for j in range(i, len(scored)):
-            candidate = scored[j][1]
-            if plan and ("legs" in plan[-1].get("muscle_groups",[])) and ("legs" in candidate.get("muscle_groups",[])):
-                continue
-            pick = candidate
-            i = j + 1
-            break
-        if not pick and scored:
-            pick = scored[min(len(scored)-1, i)][1]; i += 1
-        if not pick:
-            break
-        dur_range = pick.get("duration_min",[40,50])
-        dur = round(statistics.mean(dur_range))
-        plan.append({
-            "day": d,
-            "modality": pick.get("modality","session"),
-            "name": pick.get("name","Session"),
-            "duration_min": int(dur),
-            "muscle_groups": pick.get("muscle_groups",[]),
-            "intensity": pick.get("intensity","moderate")
-        })
-    for k in range(1,len(plan)):
-        if "legs" in plan[k-1]["muscle_groups"] and "legs" in plan[k]["muscle_groups"]:
-            if k+1 < len(plan):
-                plan[k], plan[k+1] = plan[k+1], plan[k]
-    return plan
-
-# ----------------- API -----------------
-class ExercisePrefs(BaseModel):
-    free_text: Optional[str] = ""
-    morning_or_evening: Optional[str] = "none"    # morning|evening|none
-    likes: List[str] = []                         # run|bike|swim|strength|padel|football...
-
-class PlanRequest(BaseModel):
+class Profile(BaseModel):
+    user_id: str = "demo"
+    age: int
+    sex: str
+    height_cm: float
+    weight_kg: float
+    goal: str
     days_available: List[str]
-    preferences: ExercisePrefs
     injuries: List[str] = []
-    city: Optional[str] = "Barcelona"
+    diet: Diet
+    location: Optional[str] = "Barcelona"
 
-app = FastAPI(title="Exercises Planner (RAG)")
+class Prefs(BaseModel):
+    free_text: Optional[str] = ""
+    morning_or_evening: Optional[str] = "none"  # morning|evening|none
+    likes: List[str] = []
+    strength_sessions: Optional[int] = 2
+    cardio_sessions: Optional[int] = 2
+    other_sessions: Optional[int] = 1
 
-@app.get("/healthz")
-def healthz(): return {"status":"ok","service":"exercises_planner"}
+class ComposeReq(BaseModel):
+    profile: Profile
+    preferences: Prefs
+    macros_base: Dict[str, int]
+    sessions: List[Dict[str, Any]] = []
+    food: Dict[str, Any] = {}
 
-@app.post("/exercises/plan")
-def plan_v2(req: PlanRequest):
-    data = load_exercises()
-    prefs = req.preferences
-    sessions = pick_for_days(req.days_available, data, prefs.free_text or "", prefs.likes, prefs.morning_or_evening, req.injuries)
+# ---- Salida validada ----
+class TrainBlock(BaseModel):
+    time: str
+    name: str
+    modality: str
+    duration_min: int
 
-    notes = []
-    if prefs.morning_or_evening=="morning":
-        notes.append("Sesiones colocadas con sesgo de mañana (si aplica).")
-    if any("ankle" in i.lower() for i in req.injuries):
-        notes.append("Se evitó encadenar deportes con cambios bruscos (pádel/fútbol).")
-    if not sessions:
-        notes.append("Añade más ejercicios al corpus para este prompt.")
+class Meal(BaseModel):
+    time: str
+    name: str
+    kcal: Optional[int] = None
+    items: Optional[List[Dict[str, Any]]] = None
 
-    return {"sessions": sessions, "notes": notes}
-
-# alias para compatibilidad con /plan
-@app.post("/plan")
-def plan_alias(req: Dict[str,Any]):
-    days = req.get("days_available", [])
-    preferences = req.get("preferences", {}) or {}
-    injuries = req.get("profile", {}).get("injuries") or req.get("injuries", [])
-    city = (req.get("profile", {}) or {}).get("city") or req.get("city", "Barcelona")
-
-    model = PlanRequest(days_available=days,
-                        preferences=ExercisePrefs(**preferences),
-                        injuries=injuries or [],
-                        city=city)
-    return plan_v2(model)
-
-
-
-################################################################################
-# Archivo: services\exercises_planner\requirements.txt
-# Path completo: .\services\exercises_planner\requirements.txt
-################################################################################
-
-fastapi==0.110.0
-uvicorn[standard]==0.29.0
-pydantic==2.7.0
-boto3==1.34.69
-requests==2.31.0
-
-
-
-################################################################################
-# Archivo: services\exercises_planner\settings.py
-# Path completo: .\services\exercises_planner\settings.py
-################################################################################
-
-import os
-
-AWS_REGION = os.getenv("AWS_REGION", "eu-west-1")
-EXERCISES_BUCKET = os.getenv("EXERCISES_BUCKET", "hackathon-exercises-1760825496")  # si vacío, carga local
-EXERCISES_KEY    = os.getenv("EXERCISES_KEY", "exercises/exercises.json")
-EX_RANDOM_SEED   = int(os.getenv("EX_RANDOM_SEED", "42"))
-APP_PORT          = int(os.getenv("PORT", "8002"))
-
-
-
-################################################################################
-# Archivo: services\exercises_planner\__init__.py
-# Path completo: .\services\exercises_planner\__init__.py
-################################################################################
-
-
-
-
-################################################################################
-# Archivo: services\grocery_shopper\Dockerfile
-# Path completo: .\services\grocery_shopper\Dockerfile
-################################################################################
-
-# services/grocery_shopper/Dockerfile
-FROM python:3.11-slim
-WORKDIR /app
-
-# deps del microservicio
-COPY services/grocery_shopper/requirements.txt /app/requirements.txt
-RUN pip install --no-cache-dir -r /app/requirements.txt
-
-# copia SOLO tu servicio al lugar correcto del PYTHONPATH
-COPY services/grocery_shopper /app/services/grocery_shopper
-ENV PYTHONPATH=/app
-
-EXPOSE 8001
-CMD ["uvicorn","services.grocery_shopper.mock_food:app","--host","0.0.0.0","--port","8001"]
-
-
-
-################################################################################
-# Archivo: services\grocery_shopper\mock_food.py
-# Path completo: .\services\grocery_shopper\mock_food.py
-################################################################################
-
-# services/grocery_shopper/mock_food.py
-from fastapi import FastAPI
-from pydantic import BaseModel
-from typing import List, Dict, Any, Optional
-from datetime import date, timedelta
-
-app = FastAPI(title="Food Agent (mock)")
-
-class MacroTargets(BaseModel):
+class MacrosDay(BaseModel):
     kcal: int
     protein_g: int
     carbs_g: int
     fat_g: int
 
-class Body(BaseModel):
-    macro_targets: MacroTargets
-    preferences: Optional[List[str]] = []
-    exclusions: Optional[List[str]] = []
-    budget_eur_per_week: int = 45
-    city: Optional[str] = "Barcelona"
+class CalendarDay(BaseModel):
+    day: str
+    train: Optional[TrainBlock] = None
+    meals: List[Meal] = []
+    macros_day: MacrosDay
+    score: float = Field(ge=0.0, le=1.0)
+    notes: List[str] = []
+
+class ComposeResp(BaseModel):
+    calendar: List[CalendarDay]
+    warnings: List[str] = []
+
+# ====== HEURÍSTICAS (fallback) ======
+import requests
+
+def parse_time_pref(free_text: str, fall: str = "18:00") -> str:
+    txt = (free_text or "").lower()
+    if re.search(r"\b(morning|mañana)\b", txt): return "07:00"
+    if re.search(r"\b(evening|tarde|noche)\b", txt): return "19:00"
+    return fall
+
+def kcal_factors(sessions: List[Dict[str,Any]]) -> Dict[str,float]:
+    f = {}
+    for s in sessions or []:
+        day = s.get("day")
+        mod = (s.get("modality") or s.get("type") or "").lower()
+        inten = (s.get("intensity") or "").lower()
+        if not day: continue
+        if "strength" in mod:
+            f[day] = 1.10
+        elif mod in ("run","bike","swim"):
+            f[day] = 1.05 if inten in ("z1","z2","technique") else 1.08
+        elif mod in ("padel","football"):
+            f[day] = 1.08
+        else:
+            f[day] = 1.02
+    for d in DAY_ORDER:
+        if d not in f: f[d] = 0.95
+    return f
+
+def redistribute(base, factor):
+    protein_g = base["protein_g"]; fat_g = base["fat_g"]
+    kcal_day = int(round(base["kcal"]*factor))
+    pf_kcal = protein_g*4 + fat_g*9
+    carbs_kcal = max(kcal_day - pf_kcal, 100)
+    carbs_g = int(round(carbs_kcal/4))
+    return {"kcal": kcal_day, "protein_g": protein_g, "carbs_g": carbs_g, "fat_g": fat_g}
+
+def meals_from_food_or_fallback(food: Dict[str,Any], day: str, macros_day: Dict[str,int]) -> List[Dict[str,Any]]:
+    plan = food.get("daily_meal_plan") or []
+    by_day = {d.get("day"): d for d in plan}
+    if day in by_day and by_day[day].get("meals"):
+        slots = [("08:30","breakfast"), ("13:30","lunch"), ("20:30","dinner")]
+        meals = []
+        for m in by_day[day]["meals"]:
+            name = (m.get("name") or "Meal")
+            name_l = name.lower()
+            hh = "18:00"
+            for t, key in slots:
+                if key in name_l:
+                    hh = t; break
+            meals.append({"time": hh, "name": name, "kcal": None, "items": m.get("items",[])})
+        return sorted(meals, key=lambda x: x["time"])
+    # fallback 3 comidas
+    kcal = macros_day["kcal"]
+    return [
+        {"time":"08:30","name":"Breakfast","kcal": int(round(kcal*0.30))},
+        {"time":"13:30","name":"Lunch","kcal":     int(round(kcal*0.40))},
+        {"time":"20:30","name":"Dinner","kcal":    int(round(kcal*0.30))},
+    ]
+
+def score_day(train, meals, prefs: Prefs) -> float:
+    if not train: return 0.2
+    want = "07:00" if prefs.morning_or_evening=="morning" else ("19:00" if prefs.morning_or_evening=="evening" else None)
+    time_alignment = 1.0 if (want and train["time"]==want) else (0.6 if want else 0.8)
+    injury_safety = 1.0
+    mod = (train.get("modality") or "").lower()
+    txt = (prefs.free_text or "").lower()
+    if "ankle" in txt and mod in ("football","padel","plyometrics"): injury_safety = 0.3
+    outdoor_bias = 1.0 if any(w in (prefs.free_text or "").lower() for w in ["trail","montaña","parque","exterior","outdoor"]) else 0.5
+    macro_coverage = 1.0 if meals else 0.6
+    weekly_cost = 0.8
+    return 0.35*time_alignment + 0.30*injury_safety + 0.10*outdoor_bias + 0.15*macro_coverage + 0.10*weekly_cost
+
+def deterministic_compose(req: ComposeReq) -> ComposeResp:
+    prefs = req.preferences
+    macros = req.macros_base
+    sessions = req.sessions or []
+    food = req.food or {}
+
+    factors = kcal_factors(sessions)
+    per_day = {d: redistribute(macros, factors.get(d,0.95)) for d in DAY_ORDER}
+
+    base_time_guess = "07:00" if prefs.morning_or_evening=="morning" else ("19:00" if prefs.morning_or_evening=="evening" else "18:00")
+    base_time = parse_time_pref(prefs.free_text or "", fall=base_time_guess)
+
+    by_day = {s["day"]: s for s in sessions if s.get("day")}
+    calendar: List[CalendarDay] = []
+    for d in DAY_ORDER:
+        train = None
+        if d in by_day:
+            s = by_day[d]
+            train = TrainBlock(
+                time=base_time,
+                name=s.get("name","Session"),
+                modality=(s.get("modality") or s.get("type") or "session"),
+                duration_min=int(s.get("duration_min") or s.get("conditioning",{}).get("duration_min") or 45)
+            )
+        meals_dicts = meals_from_food_or_fallback(food, d, per_day[d])
+        meals_objs = [Meal(**m) for m in meals_dicts]
+        cd = CalendarDay(
+            day=d,
+            train=train,
+            meals=meals_objs,
+            macros_day=MacrosDay(**per_day[d]),
+            score=round(score_day(train.model_dump() if train else None, meals_dicts, prefs), 2),
+            notes=[f"factor_kcal={factors.get(d,0.95):.2f}"]
+        )
+        calendar.append(cd)
+    warnings = []
+    if food.get("fallback"): warnings.append("FoodAgent inyectado venía en fallback.")
+    return ComposeResp(calendar=calendar, warnings=warnings)
+
+# ====== LLM AGENT ======
+LLM_SYS_PROMPT = """You are a scheduling agent for fitness and nutrition.
+You receive:
+- a user profile,
+- preferences (including morning/evening),
+- a base daily macro target (kcal, protein_g, carbs_g, fat_g),
+- candidate training sessions for the week,
+- a food plan (basket + daily_meal_plan + coverage + weekly_cost).
+
+Your job: return a 7-day calendar with:
+- train block (if there is a session that day): time (HH:MM), name, modality, duration_min
+- 3–4 meals using provided daily_meal_plan if present; otherwise fallback 3 meals (08:30/13:30/20:30)
+- per-day macros adjusted by training (strength ~ +10%; low cardio z1/z2 +5%; other cardio +8%; no training -5%)
+- carbs should be the balancing macro (protein/fat fixed)
+- include per-day "score" in [0,1] based on time-alignment, injury safety, outdoor preference, macro coverage, and weekly cost neutrality
+- include "notes" (e.g., factor_kcal=1.10)
+
+STRICT RULES:
+- Output **ONLY** valid JSON that matches the provided JSON schema.
+- Use day keys in order: ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].
+- Times must be "07:00" for morning, "19:00" for evening, else infer from text or fallback 18:00.
+"""
+
+def _json_schema() -> Dict[str, Any]:
+    # Minimal JSON schema for validation on model side (the Python side uses Pydantic anyway)
+    return {
+        "type":"object",
+        "properties":{
+            "calendar":{"type":"array","minItems":7,"maxItems":7,"items":{
+                "type":"object",
+                "properties":{
+                    "day":{"type":"string"},
+                    "train":{"type":["object","null"],"properties":{
+                        "time":{"type":"string"},
+                        "name":{"type":"string"},
+                        "modality":{"type":"string"},
+                        "duration_min":{"type":"integer"}
+                    }, "required":["time","name","modality","duration_min"]},
+                    "meals":{"type":"array","items":{
+                        "type":"object",
+                        "properties":{
+                            "time":{"type":"string"},
+                            "name":{"type":"string"},
+                            "kcal":{"type":["integer","null"]},
+                            "items":{"type":["array","null"]}
+                        },
+                        "required":["time","name"]
+                    }},
+                    "macros_day":{"type":"object","properties":{
+                        "kcal":{"type":"integer"},
+                        "protein_g":{"type":"integer"},
+                        "carbs_g":{"type":"integer"},
+                        "fat_g":{"type":"integer"}
+                    }, "required":["kcal","protein_g","carbs_g","fat_g"]},
+                    "score":{"type":"number"},
+                    "notes":{"type":"array","items":{"type":"string"}}
+                },
+                "required":["day","meals","macros_day","score","notes"]
+            }},
+            "warnings":{"type":"array","items":{"type":"string"}}
+        },
+        "required":["calendar","warnings"]
+    }
+
+def call_bedrock_claude(req: ComposeReq) -> ComposeResp:
+    if bedrock_client is None:
+        raise RuntimeError("Bedrock client not available")
+
+    user_payload = {
+        "profile": req.profile.model_dump(),
+        "preferences": req.preferences.model_dump(),
+        "macros_base": req.macros_base,
+        "sessions": req.sessions,
+        "food": req.food,
+        "day_order": DAY_ORDER
+    }
+
+    schema = _json_schema()
+    # Anthropic Claude messages format
+    body = {
+        "anthropic_version": "bedrock-2023-05-31",
+        "max_tokens": LLM_MAX_TOKENS,
+        "temperature": LLM_TEMPERATURE,
+        "system": LLM_SYS_PROMPT + "\nReturn STRICT JSON; no markdown, no extra text.",
+        "messages": [
+            {"role": "user", "content": [
+                {"type": "text", "text": "Here is the input JSON:"},
+                {"type": "text", "text": json.dumps(user_payload, ensure_ascii=False)},
+                {"type": "text", "text": "JSON schema (for structure and types):"},
+                {"type": "text", "text": json.dumps(schema)}
+            ]}
+        ]
+    }
+
+    t0 = time.time()
+    resp = bedrock_client.invoke_model(
+        modelId=BEDROCK_MODEL,
+        accept="application/json",
+        contentType="application/json",
+        body=json.dumps(body).encode("utf-8")
+    )
+    raw = resp["body"].read().decode("utf-8")
+    parsed = json.loads(raw)
+
+    # Claude-in-Bedrock: answer in parsed["content"][0]["text"]
+    text = ""
+    if isinstance(parsed, dict) and "content" in parsed and parsed["content"]:
+        text = parsed["content"][0].get("text","")
+    if not text:
+        raise RuntimeError("Empty response from LLM")
+
+    # ensure pure JSON (some models sneak code fences)
+    text = text.strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```(?:json)?", "", text).strip()
+        text = re.sub(r"```$", "", text).strip()
+
+    try:
+        obj = json.loads(text)
+    except Exception as e:
+        raise RuntimeError(f"LLM returned non-JSON: {e}")
+
+    try:
+        return ComposeResp(**obj)
+    except ValidationError as ve:
+        raise RuntimeError(f"LLM JSON failed validation: {ve}")
+
+# ====== API ======
+app = FastAPI(title="Scheduler (Agent/LLM + fallback)")
 
 @app.get("/healthz")
 def healthz():
-    return {"status": "ok", "service": "food_agent_mock"}
+    return {"status":"ok","service":"scheduler","use_llm": USE_LLM}
 
-@app.post("/optimize_and_plan")
-def optimize_and_plan(body: Body):
-    today = date.today()
-    items = [
-        {"product_id":"chicken_1","name":"Chicken breast (pack)","qty":2,"unit":"pack","price_eur":4.80,"near_expiry_date":str(today + timedelta(days=2)),"protein_g":50,"carbs_g":0,"fat_g":3},
-        {"product_id":"oats_1","name":"Rolled oats 1kg","qty":1,"unit":"bag","price_eur":2.30,"near_expiry_date":None,"protein_g":13,"carbs_g":60,"fat_g":7},
-        {"product_id":"eggs_12","name":"Eggs (12)","qty":1,"unit":"box","price_eur":2.20,"near_expiry_date":str(today + timedelta(days=5)),"protein_g":6,"carbs_g":1,"fat_g":5},
-        {"product_id":"rice_1","name":"White rice 1kg","qty":1,"unit":"bag","price_eur":1.40,"near_expiry_date":None,"protein_g":7,"carbs_g":78,"fat_g":1},
-        {"product_id":"yogurt_4","name":"Yogurt (4x125g)","qty":1,"unit":"pack","price_eur":1.60,"near_expiry_date":str(today + timedelta(days=1)),"protein_g":4,"carbs_g":5,"fat_g":3},
-        {"product_id":"banana_6","name":"Bananas (6)","qty":1,"unit":"bunch","price_eur":1.90,"near_expiry_date":None,"protein_g":1,"carbs_g":23,"fat_g":0},
-    ]
-    weekly_cost = round(sum(it["price_eur"] * it["qty"] for it in items), 2)
-
-    meals = []
-    for day in ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]:
-        meals.append({"day": day, "meals": [
-            {"name":"Breakfast","time":"08:00","kcal":450,"items":[{"product_id":"oats_1","name":"Oats","qty":80,"unit":"g"},{"product_id":"yogurt_4","name":"Yogurt","qty":1,"unit":"unit"}]},
-            {"name":"Lunch","time":"13:30","kcal":650,"items":[{"product_id":"chicken_1","name":"Chicken","qty":1,"unit":"portion"},{"product_id":"rice_1","name":"Rice","qty":90,"unit":"g"}]},
-            {"name":"Snack","time":"17:30","kcal":180,"items":[{"product_id":"banana_6","name":"Banana","qty":1,"unit":"unit"}]},
-            {"name":"Dinner","time":"20:30","kcal":520,"items":[{"product_id":"eggs_12","name":"Eggs","qty":3,"unit":"unit"},{"product_id":"rice_1","name":"Rice","qty":60,"unit":"g"}]},
-        ]})
-
-    coverage = {"protein_pct": 0.92, "carb_pct": 0.88, "fat_pct": 0.95}
-    near_count = sum(1 for it in items if it["near_expiry_date"])
-    sustainability_score = min(1.0, 0.6 + 0.05 * near_count)
-
-    return {
-        "basket": items,
-        "daily_meal_plan": meals,
-        "coverage": coverage,
-        "weekly_cost_eur": weekly_cost,
-        "sustainability_score": sustainability_score,
-        "substitutions": [],
-        "fallback": False
-    }
+@app.post("/compose/week", response_model=ComposeResp)
+def compose_week(req: ComposeReq):
+    # 1) Try LLM
+    if USE_LLM:
+        try:
+            return call_bedrock_claude(req)
+        except Exception as e:
+            # fall through to deterministic
+            return deterministic_compose(req).model_dump() | {
+                "warnings": [f"LLM fallback: {str(e)}"]
+            }
+    # 2) Deterministic fallback (if USE_LLM disabled)
+    return deterministic_compose(req)
 
 
 
 ################################################################################
-# Archivo: services\grocery_shopper\requirements.txt
-# Path completo: .\services\grocery_shopper\requirements.txt
+# Archivo: services\scheduler\requirements.txt
+# Path completo: .\services\scheduler\requirements.txt
 ################################################################################
 
-# services/grocery_shopper/requirements.txt
-fastapi==0.110.0
-uvicorn[standard]==0.29.0
-pydantic==2.7.0
+fastapi
+uvicorn[standard]
+pydantic
+requests
+boto3         # <— para Bedrock
 
 
 
 ################################################################################
-# Archivo: services\grocery_shopper\__init__py
-# Path completo: .\services\grocery_shopper\__init__py
+# Archivo: services\scheduler\settings.py
+# Path completo: .\services\scheduler\settings.py
+################################################################################
+
+import os
+
+# cuando uses /schedule/week (modo autónomo)
+AGENTS_URL  = os.getenv("AGENTS_URL",  "http://exercises:8002")
+FOOD_URL    = os.getenv("FOOD_URL",    "http://food:8001")
+TIMEOUT_SEC = int(os.getenv("TIMEOUT_SEC", "8"))
+
+
+
+################################################################################
+# Archivo: services\scheduler\__init__.py
+# Path completo: .\services\scheduler\__init__.py
 ################################################################################
 
 
@@ -996,7 +1585,10 @@ except Exception:
         APP_VERSION, ENVIRONMENT, SCHEDULER_URL,
     )
 
-app = FastAPI(title="Orchestrator")
+app = FastAPI(
+    title="Orchestrator",
+    root_path="/api"  # ⬅️ AÑADIR ESTA LÍNEA
+)
 
 # ---------- Helpers ----------
 DAY_ORDER = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]
@@ -1090,21 +1682,74 @@ def fitness_tool_backup(profile: Profile) -> Dict[str, Any]:
 # ---------- External calls ----------
 def call_food_agent(body: Dict[str, Any]) -> Dict[str, Any]:
     rid = str(uuid.uuid4())
-    url = f"{FOOD_AGENT_URL}/optimize_and_plan"
+    
+    # Try agent endpoint first, then fallback to optimize_and_plan
+    agent_url = f"{FOOD_AGENT_URL}/agent/query"
+    optimize_url = f"{FOOD_AGENT_URL}/optimize_and_plan"
+    
+    # Prepare agent query
+    macro_targets = body.get("macro_targets", {})
+    preferences = body.get("preferences", {})
+    
+    agent_query = f"""
+    Create a meal plan and shopping list with these requirements:
+    - Target calories: {macro_targets.get('kcal', 2000)} kcal
+    - Protein: {macro_targets.get('protein_g', 150)}g
+    - Carbs: {macro_targets.get('carbs_g', 200)}g  
+    - Fat: {macro_targets.get('fat_g', 70)}g
+    - Budget: {preferences.get('budget_eur_per_week', 50)}€ per week
+    - Preferences: {', '.join(preferences.get('preferences', []))}
+    - Exclusions: {', '.join(preferences.get('exclusions', []))}
+    
+    Please provide a detailed meal plan with specific products and shopping list.
+    """
+    
     last_err = None
     for attempt in range(FOOD_RETRIES + 1):
         t0 = time.time()
         try:
-            resp = requests.post(url, json=body, timeout=FOOD_TIMEOUT_SEC,
+            # Try agent endpoint first
+            agent_body = {
+                "query": agent_query,
+                "use_agent": True
+            }
+            
+            resp = requests.post(agent_url, json=agent_body, timeout=FOOD_TIMEOUT_SEC,
+                                 headers={"X-Request-Id": rid, "Accept":"application/json"})
+            latency = int((time.time() - t0)*1000)
+            
+            if resp.status_code == 200:
+                data = resp.json()
+                logger.info({"event":"tool_call","tool":"food_agent_bedrock","request_id":rid,
+                             "attempt":attempt,"latency_ms":latency,
+                             "type":data.get("type", "unknown")})
+                
+                # Convert agent response to expected format
+                return {
+                    "basket": [],  # Agent doesn't return structured basket yet
+                    "daily_meal_plan": [],  # Agent doesn't return structured plan yet
+                    "coverage": {"protein_pct": 0.8, "carb_pct": 0.8, "fat_pct": 0.8},
+                    "weekly_cost_eur": preferences.get('budget_eur_per_week', 50),
+                    "sustainability_score": 0.8,
+                    "substitutions": [],
+                    "fallback": False,
+                    "agent_response": data.get("response", ""),
+                    "session_id": data.get("session_id", ""),
+                    "type": "agent_powered"
+                }
+            
+            # If agent fails, try original endpoint
+            resp = requests.post(optimize_url, json=body, timeout=FOOD_TIMEOUT_SEC,
                                  headers={"X-Request-Id": rid, "Accept":"application/json"})
             latency = int((time.time() - t0)*1000)
             resp.raise_for_status()
             data = resp.json()
-            logger.info({"event":"tool_call","tool":"food_agent","request_id":rid,
+            logger.info({"event":"tool_call","tool":"food_agent_local","request_id":rid,
                          "attempt":attempt,"latency_ms":latency,
                          "weekly_cost":data.get("weekly_cost_eur"),
                          "coverage":data.get("coverage")})
             return data
+            
         except Exception as e:
             latency = int((time.time() - t0)*1000)
             last_err = str(e)
@@ -1118,46 +1763,86 @@ def call_food_agent(body: Dict[str, Any]) -> Dict[str, Any]:
             "substitutions": [], "fallback": True,
             "notes": ["Food Agent no conectado en esta demo"]}
 
-def call_exercises_planner(profile: Profile) -> Optional[Dict[str, Any]]:
+# services/orchestrator/main.py
+
+def call_exercises_recommend(profile: Profile) -> Optional[List[Dict[str, Any]]]:
+    """
+    Llama al endpoint /exercises/recommend para obtener POOL de ejercicios
+    (sin distribuir en días - eso lo hace el Scheduler)
+    """
     if not EXER_PLANNER_URL:
         return None
+    
     rid = str(uuid.uuid4())
-    # soportamos ambos paths (/plan y /exercises/plan)
-    url_candidates = [f"{EXER_PLANNER_URL}/plan", f"{EXER_PLANNER_URL}/exercises/plan"]
-
+    
+    # Preparar parámetros
     prefs = profile.exercise_prefs
-    preferences = prefs if isinstance(prefs, dict) else {"free_text": (prefs or "")}
-
-    body = {
-        "profile": {
-            "age": profile.age,
-            "sex": profile.sex,
-            "experience": profile.experience,
-            "injuries": profile.injuries,
-            "city": profile.location,
-        },
-        "days_available": profile.days_available,
-        "preferences": preferences
+    if isinstance(prefs, dict):
+        free_text = prefs.get("free_text", "")
+        likes = prefs.get("likes", [])
+        moe = prefs.get("morning_or_evening", "none")
+    elif isinstance(prefs, str):
+        free_text = prefs
+        likes = profile.diet.preferences  # usar preferencias de dieta
+        moe = _moe_from_text(prefs)
+    else:
+        free_text = f"ejercicios para {profile.goal} nivel {profile.experience}"
+        likes = []
+        moe = "none"
+    
+    # ⬇️ CAMBIO: GET a /exercises/recommend con query params
+    url = f"{EXER_PLANNER_URL}/exercises/recommend"
+    params = {
+        "free_text": free_text,
+        "days_count": len(profile.days_available),
+        "likes": ",".join(likes),
+        "injuries": ",".join(profile.injuries),
+        "morning_or_evening": moe
     }
-
+    
     last_err = None
     for attempt in range(EXER_RETRIES + 1):
         t0 = time.time()
-        for url in url_candidates:
-            try:
-                resp = requests.post(url, json=body, timeout=EXER_TIMEOUT_SEC,
-                                     headers={"X-Request-Id": rid, "Accept":"application/json"})
-                latency = int((time.time() - t0)*1000)
-                resp.raise_for_status()
-                data = resp.json()
-                sess = len((data.get("plan") or {}).get("sessions", [])) or len(data.get("sessions", []))
-                logger.info({"event":"tool_call","tool":"exercises_planner","request_id":rid,
-                             "attempt":attempt,"latency_ms":latency,"sessions": sess})
-                return data
-            except Exception as e:
-                last_err = str(e)
-        time.sleep(0.5*(attempt+1))
-    logger.error({"event":"tool_fallback","tool":"exercises_planner","request_id":rid,"error":last_err})
+        try:
+            resp = requests.get(  # ⬅️ GET en vez de POST
+                url,
+                params=params,
+                timeout=EXER_TIMEOUT_SEC,
+                headers={"X-Request-Id": rid, "Accept": "application/json"}
+            )
+            latency = int((time.time() - t0)*1000)
+            resp.raise_for_status()
+            data = resp.json()
+            
+            exercise_pool = data.get("exercise_pool", [])
+            
+            logger.info({
+                "event": "rag_recommend",
+                "tool": "exercises_planner",
+                "request_id": rid,
+                "query": free_text[:50],
+                "exercises_found": len(exercise_pool),
+                "latency_ms": latency,
+                "source": data.get("source")
+            })
+            
+            return exercise_pool  # ⬅️ Devuelve lista de ejercicios
+            
+        except Exception as e:
+            last_err = str(e)
+            logger.warning({
+                "event": "rag_error",
+                "request_id": rid,
+                "attempt": attempt,
+                "error": last_err
+            })
+            time.sleep(0.5*(attempt+1))
+    
+    logger.error({
+        "event": "rag_fallback",
+        "request_id": rid,
+        "error": last_err
+    })
     return None
 
 # ---------- Scheduler compose call ----------
@@ -1168,7 +1853,10 @@ def _moe_from_text(txt: str) -> str:
     return "none"
 
 def call_scheduler_compose(profile: Profile, preferences: dict, macros: dict,
-                           sessions: list, food: dict) -> dict:
+                           exercise_pool: list, food: dict) -> dict:  # ⬅️ exercise_pool en vez de sessions
+    """
+    Llama al Scheduler pasándole el POOL de ejercicios para que los distribuya
+    """
     url = f"{SCHEDULER_URL}/compose/week"
     body = {
         "profile": {
@@ -1187,9 +1875,9 @@ def call_scheduler_compose(profile: Profile, preferences: dict, macros: dict,
             },
             "location": profile.location
         },
-        "preferences": preferences,       # {"free_text": "...", "morning_or_evening": "morning|evening|none"}
-        "macros_base": macros,           # dict kcal/protein_g/carbs_g/fat_g
-        "sessions": sessions or [],      # sesiones ya elegidas por el Exercises Agent
+        "preferences": preferences,
+        "macros_base": macros,
+        "exercise_pool": exercise_pool,  # ⬅️ CAMBIO: pool en vez de sessions
         "food": {
             "basket": food.get("basket", []),
             "daily_meal_plan": food.get("daily_meal_plan", []),
@@ -1214,7 +1902,7 @@ def version():
 
 @app.post("/orchestrator/plan")
 def orchestrate(profile: Profile):
-    # (1) macros deterministas (local)
+    # (1) Macros deterministas (local)
     fp = fitness_tool_backup(profile)
     macros = {
         "kcal": fp["nutrition"]["target_kcal"],
@@ -1223,22 +1911,20 @@ def orchestrate(profile: Profile):
         "fat_g": fp["nutrition"]["macro_split"]["fat_g"],
     }
 
-    # (2) Exercises Agent (RAG)
-    plan_sessions = []
+    # (2) Exercises RAG → obtener POOL (sin distribuir)
+    exercise_pool = []  # ⬅️ CAMBIO: pool en vez de sessions
     rag_used = False
+    
     if EXER_PLANNER_URL and profile.exercise_prefs is not None:
-        xp = call_exercises_planner(profile)
-        if xp:
-            plan_sessions = (xp.get("plan") or {}).get("sessions") or xp.get("sessions") or []
-            rag_used = bool(plan_sessions)
-            # si el agent también propone nutrition override:
-            if "nutrition" in xp and "macro_split" in xp["nutrition"]:
-                macros = {
-                    "kcal": xp["nutrition"]["target_kcal"],
-                    "protein_g": xp["nutrition"]["macro_split"]["protein_g"],
-                    "carbs_g": xp["nutrition"]["macro_split"]["carbs_g"],
-                    "fat_g": xp["nutrition"]["macro_split"]["fat_g"],
-                }
+        exercise_pool = call_exercises_recommend(profile) or []  # ⬅️ CAMBIO: nueva función
+        rag_used = bool(exercise_pool)
+        
+        if rag_used:
+            logger.info({
+                "event": "rag_pool_ready",
+                "exercises_in_pool": len(exercise_pool),
+                "top_modalities": list({e["modality"] for e in exercise_pool[:5]})
+            })
 
     # (3) Food Agent
     fa = call_food_agent({
@@ -1248,7 +1934,7 @@ def orchestrate(profile: Profile):
         "city": profile.location or "Barcelona"
     })
 
-    # (4) Compose con Scheduler
+    # (4) Scheduler → distribuye el pool en días/horarios
     free_text = ""
     if isinstance(profile.exercise_prefs, dict):
         free_text = profile.exercise_prefs.get("free_text", "") or ""
@@ -1262,8 +1948,10 @@ def orchestrate(profile: Profile):
 
     warnings = []
     calendar = []
+    
     try:
-        composed = call_scheduler_compose(profile, prefs_dict, macros, plan_sessions, fa or {})
+        # ⬇️ CAMBIO: pasar exercise_pool en vez de plan_sessions
+        composed = call_scheduler_compose(profile, prefs_dict, macros, exercise_pool, fa or {})
         calendar = composed.get("calendar", [])
         warnings = list(dict.fromkeys(warnings + composed.get("warnings", [])))
     except Exception as e:
@@ -1273,18 +1961,31 @@ def orchestrate(profile: Profile):
     baseline = round((fa or {}).get("weekly_cost_eur", 0.0) * 1.15, 2) if fa else 0.0
     savings  = round(baseline - (fa or {}).get("weekly_cost_eur", 0.0), 2) if fa else 0.0
     waste_kg = round(0.15 * sum(1 for it in (fa or {}).get("basket", []) if it.get("near_expiry_date")), 2) if fa else 0.0
+    
     if profile.diet.budget_eur_per_week < 20:
         warnings.append("Presupuesto muy bajo: la cobertura de macros puede ser insuficiente.")
-    rationale = "Plan de respaldo (tool local)." if not rag_used else "Sesiones personalizadas (Exercises Planner RAG) + macros."
+    
+    # ⬇️ CAMBIO: rationale mejorado
+    if rag_used:
+        rationale = f"✨ {len(exercise_pool)} ejercicios seleccionados con IA semántica + distribución inteligente del Scheduler."
+    else:
+        rationale = "Plan básico. Añade 'exercise_prefs' para personalización con IA."
 
     return {
-        "plan": {"duration_weeks": 1, "sessions": plan_sessions},
+        "plan": {
+            "duration_weeks": 1,
+            "exercises_in_pool": len(exercise_pool),  # ⬅️ CAMBIO
+            "rag_powered": rag_used
+        },
         "macros": macros,
         "basket": fa,
-        "impact": {"weekly_savings_eur": savings, "waste_avoided_kg": waste_kg},
+        "calendar": calendar,  # ⬅️ Lo importante: calendario completo
+        "impact": {
+            "weekly_savings_eur": savings,
+            "waste_avoided_kg": waste_kg
+        },
         "warnings": warnings,
-        "rationale": rationale,
-        "calendar": calendar
+        "rationale": rationale
     }
 
 # (opcional) modo autónomo del Scheduler
@@ -1369,637 +2070,5 @@ ENVIRONMENT = os.getenv("ENVIRONMENT", "dev")
 # Path completo: .\services\orchestrator\__init__.py
 ################################################################################
 
-
-
-
-################################################################################
-# Archivo: services\scheduler\Dockerfile
-# Path completo: .\services\scheduler\Dockerfile
-################################################################################
-
-FROM python:3.11-slim
-WORKDIR /app
-COPY requirements.txt /app/requirements.txt
-RUN pip install --no-cache-dir -r /app/requirements.txt
-COPY . /app/services/scheduler
-ENV PYTHONUNBUFFERED=1
-EXPOSE 8003
-CMD ["uvicorn", "services.scheduler.main:app", "--host", "0.0.0.0", "--port", "8003"]
-
-
-
-################################################################################
-# Archivo: services\scheduler\main.py
-# Path completo: .\services\scheduler\main.py
-################################################################################
-
-from fastapi import FastAPI
-from pydantic import BaseModel
-from typing import List, Dict, Any, Optional
-import requests, re
-
-try:
-    import settings
-except Exception:
-    from services.scheduler import settings
-
-DAY_ORDER = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]
-
-# ---------- Models ----------
-class Diet(BaseModel):
-    preferences: List[str] = []
-    exclusions: List[str] = []
-    budget_eur_per_week: int = 45
-
-class Profile(BaseModel):
-    user_id: str = "demo"
-    age: int
-    sex: str
-    height_cm: float
-    weight_kg: float
-    goal: str
-    days_available: List[str]
-    injuries: List[str] = []
-    diet: Diet
-    location: Optional[str] = "Barcelona"
-
-class Prefs(BaseModel):
-    free_text: Optional[str] = ""
-    morning_or_evening: Optional[str] = "none"  # morning|evening|none
-    likes: List[str] = []
-    strength_sessions: Optional[int] = 2
-    cardio_sessions: Optional[int] = 2
-    other_sessions: Optional[int] = 1
-
-class Priorities(BaseModel):
-    time_alignment: float = 0.35
-    injury_safety: float = 0.30
-    outdoor_bias: float = 0.10
-    macro_coverage: float = 0.15
-    weekly_cost: float = 0.10
-
-class Req(BaseModel):
-    profile: Profile
-    preferences: Prefs
-    priorities: Optional[Priorities] = None
-
-# --- NUEVO: modelo de compose ---
-class ComposeReq(BaseModel):
-    profile: Profile
-    preferences: Prefs
-    macros_base: Dict[str,int]
-    sessions: List[Dict[str,Any]] = []
-    food: Dict[str,Any] = {}
-
-# ---------- Helpers ----------
-def parse_time_pref(free_text: str, fall: str = "18:00") -> str:
-    txt = (free_text or "").lower()
-    if re.search(r"\b(morning|mañana)\b", txt): return "07:00"
-    if re.search(r"\b(evening|tarde|noche)\b", txt): return "19:00"
-    return fall
-
-def mifflin_kcal(sex, age, h, w, goal, days):
-    s = 5 if sex.lower()=="male" else -161
-    bmr = 10*w + 6.25*h - 5*age + s
-    pal = 1.4 if len(days)<=3 else 1.55
-    tdee = bmr*pal
-    if goal=="fat_loss": return round(tdee*0.87)
-    if goal=="gain":     return round(tdee*1.10)
-    if goal=="recomp":   return round(tdee*0.97)
-    return round(tdee)
-
-def base_macros(kcal, weight):
-    p = max(1.8*weight, 130); f = max(0.8*weight, 50)
-    c = max((kcal - (p*4 + f*9))/4, 100)
-    return {"kcal": int(kcal), "protein_g": int(round(p)), "carbs_g": int(round(c)), "fat_g": int(round(f))}
-
-def call_agents_as_agent(days, prefs: Dict[str,Any], injuries, city) -> Dict[str,Any]:
-    body = {"days_available": days, "preferences": prefs, "injuries": injuries, "city": city}
-    url = f"{settings.AGENTS_URL}/exercises/plan"
-    r = requests.post(url, json=body, timeout=settings.TIMEOUT_SEC)
-    r.raise_for_status()
-    return r.json()
-
-def call_food_agent(macros, diet: Dict[str,Any], city) -> Dict[str,Any]:
-    body = {
-        "macro_targets": macros,
-        "preferences": diet.get("preferences", []),
-        "exclusions": diet.get("exclusions", []),
-        "budget_eur_per_week": diet.get("budget_eur_per_week", 45),
-        "city": city
-    }
-    url = f"{settings.FOOD_URL}/optimize_and_plan"
-    try:
-        r = requests.post(url, json=body, timeout=settings.TIMEOUT_SEC)
-        r.raise_for_status()
-        return r.json()
-    except Exception:
-        return {"basket": [], "daily_meal_plan": [], "coverage": {"protein_pct":0,"carb_pct":0,"fat_pct":0},
-                "weekly_cost_eur": 0.0, "sustainability_score": 0.0, "fallback": True}
-
-def kcal_factors(sessions: List[Dict[str,Any]]) -> Dict[str,float]:
-    f = {}
-    for s in sessions or []:
-        day = s.get("day")
-        mod = (s.get("modality") or s.get("type") or "").lower()
-        inten = (s.get("intensity") or "").lower()
-        if not day: continue
-        if "strength" in mod:
-            f[day] = 1.10
-        elif mod in ("run","bike","swim"):
-            f[day] = 1.05 if inten in ("z1","z2","technique") else 1.08
-        elif mod in ("padel","football"):
-            f[day] = 1.08
-        else:
-            f[day] = 1.02
-    for d in DAY_ORDER:
-        if d not in f: f[d] = 0.95
-    return f
-
-def redistribute(base, factor):
-    protein_g = base["protein_g"]; fat_g = base["fat_g"]
-    kcal_day = int(round(base["kcal"]*factor))
-    pf_kcal = protein_g*4 + fat_g*9
-    carbs_kcal = max(kcal_day - pf_kcal, 100)
-    carbs_g = int(round(carbs_kcal/4))
-    return {"kcal": kcal_day, "protein_g": protein_g, "carbs_g": carbs_g, "fat_g": fat_g}
-
-def meals_from_food_or_fallback(food: Dict[str,Any], day: str, macros_day: Dict[str,int]) -> List[Dict[str,Any]]:
-    plan = food.get("daily_meal_plan") or []
-    by_day = {d.get("day"): d for d in plan}
-    if day in by_day and by_day[day].get("meals"):
-        slots = [("08:30","breakfast"), ("13:30","lunch"), ("20:30","dinner")]
-        meals = []
-        for m in by_day[day]["meals"]:
-            name = (m.get("name") or "Meal")
-            name_l = name.lower()
-            hh = "18:00"
-            for t, key in slots:
-                if key in name_l:
-                    hh = t; break
-            meals.append({"time": hh, "name": name, "kcal": None, "items": m.get("items",[])})
-        return sorted(meals, key=lambda x: x["time"])
-    # fallback 3 comidas
-    kcal = macros_day["kcal"]
-    return [
-        {"time":"08:30","name":"Breakfast","kcal": int(round(kcal*0.30))},
-        {"time":"13:30","name":"Lunch","kcal":     int(round(kcal*0.40))},
-        {"time":"20:30","name":"Dinner","kcal":    int(round(kcal*0.30))},
-    ]
-
-def score_day(train, meals, prefs: Prefs, prio: Priorities) -> float:
-    if not train:
-        return 0.2
-    want = "07:00" if prefs.morning_or_evening=="morning" else ("19:00" if prefs.morning_or_evening=="evening" else None)
-    time_alignment = 1.0 if (want and train["time"]==want) else (0.6 if want else 0.8)
-
-    injury_safety = 1.0
-    mod = (train.get("modality") or "").lower()
-    txt = (prefs.free_text or "").lower()
-    if "ankle" in txt and mod in ("football","padel","plyometrics"):
-        injury_safety = 0.3
-
-    outdoor_bias = 0.5
-    if any(w in (prefs.free_text or "").lower() for w in ["trail","montaña","parque","exterior","outdoor"]):
-        outdoor_bias = 1.0
-
-    macro_coverage = 1.0 if meals else 0.6
-    weekly_cost = 0.8
-
-    return (
-        prio.time_alignment * time_alignment +
-        prio.injury_safety * injury_safety +
-        prio.outdoor_bias * outdoor_bias +
-        prio.macro_coverage * macro_coverage +
-        prio.weekly_cost * weekly_cost
-    )
-
-# ---------- API ----------
-app = FastAPI(title="Global Scheduler")
-
-@app.get("/healthz")
-def healthz(): return {"status":"ok","service":"scheduler"}
-
-# --- NUEVO: COMPOSE ---
-@app.post("/compose/week")
-def compose_week(req: ComposeReq):
-    p = req.profile
-    prefs = req.preferences
-    prio = Priorities()
-
-    macros = req.macros_base
-    sessions = req.sessions or []
-    food = req.food or {}
-
-    factors = kcal_factors(sessions)
-    per_day = {d: redistribute(macros, factors.get(d,0.95)) for d in DAY_ORDER}
-
-    base_time_guess = "07:00" if prefs.morning_or_evening=="morning" else ("19:00" if prefs.morning_or_evening=="evening" else "18:00")
-    base_time = parse_time_pref(prefs.free_text or "", fall=base_time_guess)
-
-    by_day = {s["day"]: s for s in sessions if s.get("day")}
-
-    calendar = []
-    for d in DAY_ORDER:
-        train = None
-        if d in by_day:
-            s = by_day[d]
-            train = {
-                "time": base_time,
-                "name": s.get("name","Session"),
-                "modality": (s.get("modality") or s.get("type") or "session"),
-                "duration_min": int(s.get("duration_min") or s.get("conditioning",{}).get("duration_min") or 45)
-            }
-        meals = meals_from_food_or_fallback(food, d, per_day[d])
-        calendar.append({
-            "day": d,
-            "train": train,
-            "meals": meals,
-            "macros_day": per_day[d],
-            "score": score_day(train, meals, prefs, prio),
-            "notes": [f"factor_kcal={factors.get(d,0.95):.2f}"]
-        })
-
-    warnings = []
-    if food.get("fallback"):
-        warnings.append("FoodAgent (inyectado) venía en fallback.")
-
-    return {"calendar": calendar, "warnings": warnings}
-
-# --- OPCIONAL: modo autónomo ---
-@app.post("/schedule/week")
-def schedule_week(req: Req):
-    p = req.profile
-    prefs = req.preferences
-    prio = req.priorities or Priorities()
-
-    kcal = mifflin_kcal(p.sex, p.age, p.height_cm, p.weight_kg, p.goal, p.days_available)
-    macros = base_macros(kcal, p.weight_kg)
-
-    agents = call_agents_as_agent(p.days_available, prefs.model_dump(), p.injuries, p.location)
-    sessions = agents.get("sessions", []) or (agents.get("plan") or {}).get("sessions", [])
-    food = call_food_agent(macros, p.diet.model_dump(), p.location)
-
-    factors = kcal_factors(sessions)
-    per_day = {d: redistribute(macros, factors.get(d,0.95)) for d in DAY_ORDER}
-
-    base_time_guess = "07:00" if prefs.morning_or_evening=="morning" else ("19:00" if prefs.morning_or_evening=="evening" else "18:00")
-    base_time = parse_time_pref(prefs.free_text or "", fall=base_time_guess)
-
-    by_day = {s["day"]: s for s in sessions if s.get("day")}
-
-    calendar = []
-    for d in DAY_ORDER:
-        train = None
-        if d in by_day:
-            s = by_day[d]
-            train = {
-                "time": base_time,
-                "name": s.get("name","Session"),
-                "modality": (s.get("modality") or s.get("type") or "session"),
-                "duration_min": int(s.get("duration_min") or s.get("conditioning",{}).get("duration_min") or 45)
-            }
-        meals = meals_from_food_or_fallback(food, d, per_day[d])
-        calendar.append({
-            "day": d,
-            "train": train,
-            "meals": meals,
-            "macros_day": per_day[d],
-            "score": score_day(train, meals, prefs, prio),
-            "notes": [f"factor_kcal={factors.get(d,0.95):.2f}"]
-        })
-
-    warnings = []
-    if food.get("fallback"):
-        warnings.append("FoodAgent aún no disponible (fallback).")
-
-    return {
-        "macros_base": macros,
-        "workouts": agents,
-        "food": {
-            "basket": food.get("basket",[]),
-            "daily_meal_plan": food.get("daily_meal_plan",[]),
-            "coverage": food.get("coverage",{}),
-            "weekly_cost_eur": food.get("weekly_cost_eur",0.0),
-            "sustainability_score": food.get("sustainability_score",0.0),
-            "fallback": food.get("fallback",True)
-        },
-        "calendar": calendar,
-        "warnings": warnings
-    }
-
-
-
-################################################################################
-# Archivo: services\scheduler\requirements.txt
-# Path completo: .\services\scheduler\requirements.txt
-################################################################################
-
-fastapi
-uvicorn[standard]
-pydantic
-requests
-
-
-
-################################################################################
-# Archivo: services\scheduler\settings.py
-# Path completo: .\services\scheduler\settings.py
-################################################################################
-
-import os
-
-# cuando uses /schedule/week (modo autónomo)
-AGENTS_URL  = os.getenv("AGENTS_URL",  "http://exercises:8002")
-FOOD_URL    = os.getenv("FOOD_URL",    "http://food:8001")
-TIMEOUT_SEC = int(os.getenv("TIMEOUT_SEC", "8"))
-
-
-
-################################################################################
-# Archivo: services\scheduler\__init__.py
-# Path completo: .\services\scheduler\__init__.py
-################################################################################
-
-
-
-
-################################################################################
-# Archivo: copilot\.workspace
-# Path completo: .\copilot\.workspace
-################################################################################
-
-application: fitness-food-app
-
-
-
-################################################################################
-# Archivo: copilot\environments\prod\manifest.yml
-# Path completo: .\copilot\environments\prod\manifest.yml
-################################################################################
-
-# The manifest for the "prod" environment.
-# Read the full specification for the "Environment" type at:
-#  https://aws.github.io/copilot-cli/docs/manifest/environment/
-
-# Your environment name will be used in naming your resources like VPC, cluster, etc.
-name: prod
-type: Environment
-
-# Import your own VPC and subnets or configure how they should be created.
-# network:
-#   vpc:
-#     id:
-
-# Configure the load balancers in your environment, once created.
-# http:
-#   public:
-#   private:
-
-# Configure observability for your environment resources.
-observability:
-  container_insights: false
-
-
-
-################################################################################
-# Archivo: copilot\exercises\manifest.yml
-# Path completo: .\copilot\exercises\manifest.yml
-################################################################################
-
-name: exercises
-type: Backend Service
-
-image:
-  build:
-    context: ./services/exercises_planner
-    dockerfile: ./services/exercises_planner/Dockerfile
-port: 8002
-
-cpu: 256
-memory: 512
-count: 1
-exec: true
-network:
-  connect: true
-
-variables:
-  AWS_REGION: eu-west-1
-  EX_RANDOM_SEED: 42
-  EXERCISES_BUCKET: hackathon-exercises-1760825496   # <-- tu bucket
-  EXERCISES_KEY: exercises.json                       # <-- tu objeto (lo tienes en la raíz del bucket)
-
-permissions:
-  statements:
-    - effect: allow
-      actions:
-        - s3:GetObject
-        - s3:ListBucket
-      resources:
-        - arn:aws:s3:::hackathon-exercises-1760825496
-        - arn:aws:s3:::hackathon-exercises-1760825496/*
-
-healthcheck:
-  path: /healthz
-  port: 8002
-  healthy_threshold: 2
-  interval: 10s
-  timeout: 5s
-
-
-
-################################################################################
-# Archivo: copilot\exercises\addons\.disabled
-# Path completo: .\copilot\exercises\addons\.disabled
-################################################################################
-
-AWSTemplateFormatVersion: '2010-09-09'
-Description: Allow exercises task to read exercises.json from S3
-
-Parameters:
-  App:
-    Type: String
-  Env:
-    Type: String
-  Name:
-    Type: String
-
-Resources:
-  ExercisesS3ReadPolicy:
-    Type: AWS::IAM::Policy
-    Properties:
-      PolicyName: !Sub '${App}-${Env}-${Name}-s3-read-exercises'
-      Roles:
-        - !Sub '${App}-${Env}-${Name}-TaskRole'   # 👈 usamos el nombre del rol de tarea
-      PolicyDocument:
-        Version: '2012-10-17'
-        Statement:
-          - Effect: Allow
-            Action:
-              - s3:GetObject
-              - s3:ListBucket
-            Resource:
-              - arn:aws:s3:::hackathon-exercises-1760825496
-              - arn:aws:s3:::hackathon-exercises-1760825496/exercises.json
-
-
-
-################################################################################
-# Archivo: copilot\food\manifest.yml
-# Path completo: .\copilot\food\manifest.yml
-################################################################################
-
-name: food
-type: Backend Service
-
-image:
-  build:
-    context: .                                # raíz del repo
-    dockerfile: services/grocery_shopper/Dockerfile
-port: 8001
-
-cpu: 256
-memory: 512
-count: 1
-exec: true
-network:
-  connect: true
-
-healthcheck:
-  path: /healthz
-  port: 8001
-  healthy_threshold: 2
-  interval: 10s
-  timeout: 5s
-
-
-
-################################################################################
-# Archivo: copilot\frontend\manifest.yml
-# Path completo: .\copilot\frontend\manifest.yml
-################################################################################
-
-# The manifest for the "frontend" service.
-# Read the full specification for the "Load Balanced Web Service" type at:
-#  https://aws.github.io/copilot-cli/docs/manifest/lb-web-service/
-
-# Your service name will be used in naming your resources like log groups, ECS services, etc.
-name: frontend
-type: Load Balanced Web Service
-
-# Distribute traffic to your service.
-http:
-  path: '/'
-  healthcheck:
-    path: /
-    grace_period: 30s
-
-# Configuration for your containers and service.
-image:
-  # Docker build arguments. For additional overrides: https://aws.github.io/copilot-cli/docs/manifest/lb-web-service/#image-build
-  build: app-frontend\Dockerfile
-  # Port exposed through your container to route traffic to it.
-  port: 8501
-
-cpu: 256       # Number of CPU units for the task.
-memory: 512    # Amount of memory in MiB used by the task.
-count: 1       # Number of tasks that should be running in your service.
-exec: true     # Enable running commands in your container.
-network:
-  connect: true # Enable Service Connect for intra-environment traffic between services.
-
-# storage:
-  # readonly_fs: true       # Limit to read-only access to mounted root filesystems.
-
-# Optional fields for more advanced use-cases.
-#
-#variables:                    # Pass environment variables as key value pairs.
-#  LOG_LEVEL: info
-
-#secrets:                      # Pass secrets from AWS Systems Manager (SSM) Parameter Store.
-#  GITHUB_TOKEN: GITHUB_TOKEN  # The key is the name of the environment variable, the value is the name of the SSM parameter.
-
-# You can override any of the values defined above by environment.
-#environments:
-#  test:
-#    count: 2               # Number of tasks to run for the "test" environment.
-#    deployment:            # The deployment strategy for the "test" environment.
-#       rolling: 'recreate' # Stops existing tasks before new ones are started for faster deployments.
-variables:
-  ORCHESTRATOR_URL: http://orchestrator:8000/orchestrator/plan
-
-
-
-
-
-################################################################################
-# Archivo: copilot\orchestrator\manifest.yml
-# Path completo: .\copilot\orchestrator\manifest.yml
-################################################################################
-
-name: orchestrator
-type: Load Balanced Web Service
-
-image:
-  build:
-    context: ./services/orchestrator
-    dockerfile: ./services/orchestrator/Dockerfile
-  port: 8000
-
-http:
-  path: /api          # usa el path que ya te mostró Copilot al desplegar
-  healthcheck:
-    path: /healthz
-    healthy_threshold: 2
-    interval: 10s
-    timeout: 5s
-
-cpu: 256
-memory: 512
-
-# 👇 habilita ECS Exec
-exec: true
-
-# 👇 (recomendado) Service Connect para resoluciones internas
-network:
-  connect: true
-
-variables:
-  EXER_PLANNER_URL: "http://exercises:8002"
-  EXER_TIMEOUT_SEC: 8
-  EXER_RETRIES: 0
-  FOOD_AGENT_URL:    "http://food:8001"
-  FOOD_TIMEOUT_SEC: 10
-  FOOD_RETRIES: 0
-    # ✅ usa el short name de Service Connect (más robusto)
-  SCHEDULER_URL:    "http://scheduler:8003"
-  APP_VERSION: 0.1.0
-  ENVIRONMENT: ${COPILOT_ENVIRONMENT_NAME}
-
-
-
-################################################################################
-# Archivo: copilot\scheduler\manifest.yml
-# Path completo: .\copilot\scheduler\manifest.yml
-################################################################################
-
-name: scheduler
-type: Backend Service
-image:
-  build:
-    context: ./services/scheduler
-    dockerfile: ./services/scheduler/Dockerfile
-port: 8003
-cpu: 256
-memory: 512
-count: 1
-exec: true
-network:
-  connect: true        # ← IMPORTANTE
-
-variables:
-  FOOD_URL:   "http://food:8001"
-  AGENTS_URL: "http://exercises:8002"
-  TIMEOUT_SEC: 10
 
 

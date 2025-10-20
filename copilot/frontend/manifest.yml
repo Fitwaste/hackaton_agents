@@ -2,21 +2,23 @@ name: frontend
 type: Load Balanced Web Service
 
 http:
-  path: '/'
+  path: /
   healthcheck:
     path: /
     grace_period: 30s
+    healthy_threshold: 2
+    interval: 15s
 
 image:
-  build: app-frontend\Dockerfile
+  build: 
+    dockerfile: ./app-frontend/Dockerfile
+    context: ./app-frontend
   port: 8501
 
 cpu: 256
 memory: 512
 count: 1
 exec: true
-network:
-  connect: true
 
 variables:
   ORCHESTRATOR_URL: http://fitnes-Publi-0x8xDXJ52evv-928484117.eu-west-1.elb.amazonaws.com/api/orchestrator/plan

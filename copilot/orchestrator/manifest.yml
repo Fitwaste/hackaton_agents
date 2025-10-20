@@ -22,7 +22,7 @@ network:
   connect: true
 
 variables:
-  SCHEDULER_URL: "http://scheduler.prod.fitness-food-app.local:8003"
+  SCHEDULER_URL: "http://fitnes-Publi-0x8xDXJ52evv-928484117.eu-west-1.elb.amazonaws.com/scheduler"  # ⬅️ AÑADIDO /scheduler
   EXER_PLANNER_URL: "http://exercises.prod.fitness-food-app.local:8002"
   FOOD_AGENT_URL: "http://food.prod.fitness-food-app.local:8001"
   EXER_TIMEOUT_SEC: 8
