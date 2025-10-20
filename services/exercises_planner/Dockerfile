@@ -1,17 +1,30 @@
-FROM python:3.11-slim
+# services/exercises_planner/Dockerfile
+FROM public.ecr.aws/docker/library/python:3.11-slim
+
 WORKDIR /app
 
-# El contexto de build será la carpeta services/exercises_planner,
-# por eso copiamos requirements.txt desde AQUÍ (sin prefijos).
-COPY requirements.txt /app/requirements.txt
-RUN pip install --no-cache-dir -r /app/requirements.txt
+# Instalar dependencias del sistema
+RUN apt-get update && apt-get install -y \
+    gcc \
+    && rm -rf /var/lib/apt/lists/*
 
-# Colocamos el código del servicio bajo el paquete "services/exercises_planner"
-RUN mkdir -p /app/services/exercises_planner
+# Copiar requirements
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copiar código de la aplicación
 COPY . /app/services/exercises_planner
 
-ENV PYTHONUNBUFFERED=1
+# Exponer puerto
 EXPOSE 8002
 
-# Arranque del planner (tu main es services/exercises_planner/main.py)
-CMD ["uvicorn", "services.exercises_planner.main:app", "--host", "0.0.0.0", "--port", "8002"]
+# Variables de entorno por defecto
+ENV PORT=8002
+ENV PYTHONUNBUFFERED=1
+
+# Healthcheck
+HEALTHCHECK --interval=30s --timeout=3s --start-period=40s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8002/healthz')"
+
+# Comando de inicio
+CMD ["python", "-m", "uvicorn", "services.exercises_planner.main:app", "--host", "0.0.0.0", "--port", "8002"]

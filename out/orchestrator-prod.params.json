@@ -1,0 +1,26 @@
+{
+  "Parameters": {
+    "AddonsTemplateURL": "",
+    "AppName": "fitness-food-app",
+    "ArtifactKeyARN": "arn:aws:kms:eu-west-1:033995042753:key/c5470398-a141-4945-9244-9b155829f914",
+    "ContainerImage": "",
+    "ContainerPort": "8000",
+    "DNSDelegated": "false",
+    "EnvFileARN": "",
+    "EnvName": "prod",
+    "HTTPSEnabled": "false",
+    "LogRetention": "30",
+    "RulePath": "/api",
+    "TargetContainer": "orchestrator",
+    "TargetPort": "8000",
+    "TaskCPU": "256",
+    "TaskCount": "1",
+    "TaskMemory": "512",
+    "WorkloadName": "orchestrator"
+  },
+  "Tags": {
+    "copilot-application": "fitness-food-app",
+    "copilot-environment": "prod",
+    "copilot-service": "orchestrator"
+  }
+}

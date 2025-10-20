@@ -3,16 +3,11 @@ type: Backend Service
 
 image:
   build:
-    dockerfile: ./services/grocery_shopper/Dockerfile
-    context: ./services/grocery_shopper
-port: 8001
+    context: .
+    dockerfile: services/grocery_shopper/Dockerfile
+  port: 8001
 
 cpu: 256
 memory: 512
-
-healthcheck:
-  path: /healthz
-  port: 8001
-  healthy_threshold: 2
-  interval: 10s
-  timeout: 5s
+count: 1
+exec: true

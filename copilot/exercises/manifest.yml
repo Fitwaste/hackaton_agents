@@ -1,19 +1,23 @@
+# copilot/exercises/manifest.yml
 name: exercises
 type: Backend Service
 
 image:
   build:
+    context: .
     dockerfile: ./services/exercises_planner/Dockerfile
-    context: ./services/exercises_planner   # 👈 contexto = carpeta del servicio
-port: 8002
-
-cpu: 256
-memory: 512
-
-
-healthcheck:
-  path: /healthz
   port: 8002
-  healthy_threshold: 2
-  interval: 10s
-  timeout: 5s
+
+cpu: 512
+memory: 1024
+count: 1
+
+variables:
+  AWS_REGION: eu-west-1
+  EXERCISES_BUCKET: hackathon-exercises-1760825496
+  EXERCISES_KEY: exercises/exercises.json
+  EMBEDDINGS_KEY: exercises/embeddings.pkl
+  BEDROCK_EMBEDDING_MODEL: amazon.titan-embed-text-v2:0
+  PORT: 8002
+
+exec: true
