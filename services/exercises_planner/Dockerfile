@@ -8,12 +8,15 @@ RUN apt-get update && apt-get install -y \
     gcc \
     && rm -rf /var/lib/apt/lists/*
 
-# Copiar requirements
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Copiar requirements desde la ruta del servicio
+COPY services/exercises_planner/requirements.txt /app/services/exercises_planner/requirements.txt
+RUN pip install --no-cache-dir -r /app/services/exercises_planner/requirements.txt
 
 # Copiar código de la aplicación
-COPY . /app/services/exercises_planner
+COPY services/exercises_planner /app/services/exercises_planner
+
+# Hacer el paquete 'services' importable
+ENV PYTHONPATH=/app
 
 # Exponer puerto
 EXPOSE 8002

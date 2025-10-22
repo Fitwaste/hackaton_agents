@@ -1,0 +1,36 @@
+{
+  "version": "2.0",
+  "routeKey": "GET /health",
+  "rawPath": "/health",
+  "rawQueryString": "",
+  "headers": {
+    "accept": "*/*",
+    "accept-encoding": "gzip, deflate",
+    "content-length": "0",
+    "host": "r0dhhm6a07.execute-api.eu-west-3.amazonaws.com",
+    "user-agent": "aws-console-test",
+    "x-amzn-trace-id": "Root=1-test-trace-id",
+    "x-forwarded-for": "127.0.0.1",
+    "x-forwarded-port": "443",
+    "x-forwarded-proto": "https"
+  },
+  "requestContext": {
+    "accountId": "033995042753",
+    "apiId": "r0dhhm6a07",
+    "domainName": "r0dhhm6a07.execute-api.eu-west-3.amazonaws.com",
+    "domainPrefix": "r0dhhm6a07",
+    "http": {
+      "method": "GET",
+      "path": "/health",
+      "protocol": "HTTP/1.1",
+      "sourceIp": "127.0.0.1",
+      "userAgent": "aws-console-test"
+    },
+    "requestId": "test-request-id",
+    "routeKey": "GET /health",
+    "stage": "$default",
+    "time": "19/Oct/2025:20:30:00 +0000",
+    "timeEpoch": 1760905800000
+  },
+  "isBase64Encoded": false
+}

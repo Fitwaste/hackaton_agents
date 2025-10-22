@@ -5,6 +5,8 @@ import numpy as np
 from typing import List, Dict, Any, Optional
 import pickle
 from services.exercises_planner import settings
+import os
+import random
 
 class BedrockRAG:
     """
@@ -107,7 +109,12 @@ Duración: {exercise.get('duration_min', [40, 50])[0]}-{exercise.get('duration_m
         self.embeddings = []
         for i, exercise in enumerate(self.exercises):
             text = self._exercise_to_text(exercise)
-            embedding = self._get_embedding(text)
+            # If mock mode is enabled, generate a deterministic pseudo-embedding
+            if os.getenv("USE_MOCK_EXERCISES", "false").lower() == "true":
+                random.seed(hash(text) & 0xffffffff)
+                embedding = [random.random() for _ in range(128)]
+            else:
+                embedding = self._get_embedding(text)
             
             if embedding:
                 self.embeddings.append(embedding)

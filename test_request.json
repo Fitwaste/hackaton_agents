@@ -1,0 +1,10 @@
+{
+  "days_available": ["monday", "wednesday", "friday"],
+  "preferences": {
+    "free_text": "I want strength training exercises focusing on upper body for a beginner. I have dumbbells available.",
+    "morning_or_evening": "morning",
+    "likes": ["strength"]
+  },
+  "injuries": [],
+  "city": "Barcelona"
+}
