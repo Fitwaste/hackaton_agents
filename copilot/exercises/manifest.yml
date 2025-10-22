@@ -19,5 +19,9 @@ variables:
   EMBEDDINGS_KEY: exercises/embeddings.pkl
   BEDROCK_EMBEDDING_MODEL: amazon.titan-embed-text-v2:0
   PORT: 8002
+  USE_MOCK_EXERCISES: "true"
+  EXERCISE_AGENT_URL: ""
 
 exec: true
+network:
+  connect: true

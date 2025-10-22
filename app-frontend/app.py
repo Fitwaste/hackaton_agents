@@ -433,12 +433,29 @@ with tab_calendar:
 
 # --- Tab Training ---
 with tab_plan:
+
     st.subheader("7-day training plan")
     base_plan = (result.get("plan") or {})
     sessions = base_plan.get("sessions", [])
     order = {"Mon":1,"Tue":2,"Wed":3,"Thu":4,"Fri":5,"Sat":6,"Sun":7}
     sessions = sorted(sessions, key=lambda s: order.get(s.get("day","Mon"), 99))
 
+    # Display agent_text and exercise_pool from exercises service response if present
+    agent_text = result.get("agent_text")
+    exercise_pool = result.get("exercise_pool", [])
+    if agent_text:
+        st.markdown("#### AI Exercise Recommendations")
+        st.info(agent_text)
+    if exercise_pool:
+        st.markdown("#### Exercise Pool (RAG)")
+        for ex in exercise_pool:
+            st.write(f"- **{ex.get('name','?')}** · {ex.get('modality','?')} · {ex.get('duration_min','?')} min · {ex.get('intensity','?')}")
+    else:
+        st.info("No exercise pool available (needs Exercise Agent). Showing full orchestrator response below:")
+        st.json(result, expanded=True)
+
+
+    # Structured sessions (from orchestrator/exercises)
     if sessions:
         fig = make_subplots(rows=1, cols=len(sessions), specs=[[{"type": "domain"}]*len(sessions)] )
         for i, s in enumerate(sessions, start=1):

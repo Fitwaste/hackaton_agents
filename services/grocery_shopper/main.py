@@ -6,6 +6,7 @@ import os, json, re, random, statistics, uuid
 import pandas as pd
 from datetime import datetime, timedelta
 from services.grocery_shopper import settings
+from services.grocery_shopper import mock_food
 
 # Import Bedrock agent utilities
 try:
@@ -404,6 +405,21 @@ def search_products_endpoint(req: SearchRequest):
 def optimize_and_plan(req: OptimizeRequest):
     """Optimiza y crea plan de compras y comidas - can use agent or local processing"""
     try:
+        # If configured to use mock, return mock directly
+        use_mock = os.getenv("USE_MOCK_FOOD", "false").lower() == "true"
+        if use_mock:
+            # mock expects an object with attributes and nested macro_targets
+            # Build a proper Pydantic Body object expected by mock
+            mock_macro = mock_food.MacroTargets(**req.macro_targets.dict())
+            mock_body = mock_food.Body(
+                macro_targets=mock_macro,
+                preferences=req.preferences.preferences,
+                exclusions=req.preferences.exclusions,
+                budget_eur_per_week=req.preferences.budget_eur_per_week,
+                city=req.preferences.city,
+            )
+            return mock_food.optimize_and_plan(mock_body)
+
         # Try agent first if available
         if BEDROCK_AVAILABLE:
             agent_query = f"""

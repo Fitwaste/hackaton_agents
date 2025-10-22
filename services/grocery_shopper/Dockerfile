@@ -3,11 +3,11 @@ FROM python:3.11-slim
 WORKDIR /app
 
 # deps del microservicio
-COPY services/grocery_shopper/requirements.txt /app/requirements.txt
-RUN pip install --no-cache-dir -r /app/requirements.txt
+COPY requirements.txt /app/services/grocery_shopper/requirements.txt
+RUN pip install --no-cache-dir -r /app/services/grocery_shopper/requirements.txt
 
-# copia SOLO tu servicio al lugar correcto del PYTHONPATH
-COPY services/grocery_shopper /app/services/grocery_shopper
+# Copy the service code from the build context (./services/grocery_shopper)
+COPY . /app/services/grocery_shopper
 ENV PYTHONPATH=/app
 
 EXPOSE 8001

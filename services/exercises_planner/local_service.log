@@ -1,0 +1,32 @@
+nohup: ignoring input
+/home/acraf/startup/hackaton_agents/services/exercises_planner/main.py:223: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [17106]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8004 (Press CTRL+C to quit)
+🚀 Starting Exercises Planner with Bedrock Agent + RAG...
+🔄 Initializing BedrockRAG...
+✅ Loaded 112 exercises from S3
+✅ Loaded 112 pre-computed embeddings from S3
+✅ RAG ready: 112 exercises, 112 embeddings
+✅ RAG system initialized
+✅ Bedrock Agent initialized and healthy
+🎯 Ready to serve exercise recommendations!
+INFO:     127.0.0.1:46316 - "GET /healthz HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57798 - "GET /agent/health HTTP/1.1" 200 OK
+🤖 Using Bedrock Agent for exercise planning
+⚠️ Bedrock Agent failed, falling back to RAG: 500: Agent error: An error occurred (throttlingException) when calling the InvokeAgent operation: Your request rate is too high. Reduce the frequency of requests. Check your Bedrock model invocation quotas to find the acceptable frequency.
+🔍 Using RAG for exercise planning
+INFO:     127.0.0.1:36310 - "POST /exercises/plan HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33240 - "GET /agent/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47200 - "POST /agent/query HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [17106]

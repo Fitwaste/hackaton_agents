@@ -1,0 +1,9 @@
+{
+  "deployment_timestamp": "2025-10-20T18:08:23+02:00",
+  "agent_name": "exercises_planner_v2", 
+  "agent_id": "WUAUCQSVAF",
+  "agent_alias_id": "78TWFFKGO0",
+  "region": "eu-west-1",
+  "status": "SUCCESS",
+  "note": "Basic agent without Knowledge Base - can be added via console"
+}

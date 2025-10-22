@@ -5,6 +5,8 @@ from typing import List, Dict, Any, Optional
 import statistics
 
 from services.exercises_planner.bedrock_rag import get_rag
+import os
+import requests
 from services.exercises_planner import settings
 
 # ----------------- Pydantic Models -----------------
@@ -252,6 +254,77 @@ def search_exercises(
         ]
     }
 
+@app.get("/exercises/recommend")
+def recommend_exercises(
+    free_text: str = "",
+    days_count: int = 4,
+    likes: str = "",
+    injuries: str = "",
+    morning_or_evening: str = "none"
+):
+    """
+    🎯 Endpoint específico para el Orchestrator
+    Devuelve POOL de ejercicios sin asignar a días
+    """
+    rag = get_rag()
+
+    likes_list = [l.strip() for l in likes.split(",") if l.strip()]
+    injuries_list = [i.strip() for i in injuries.split(",") if i.strip()]
+
+    # Hardcoded lambda agent call
+    agent_url = "https://ptqkrdfdipexb4sfnkztkrqvuu0dmccl.lambda-url.eu-west-1.on.aws/exercise/recommend"
+    try:
+        payload = {"prompt": f"Quiero un plan de {days_count} días: {free_text}. Preferencias: {likes}. Lesiones: {injuries}."}
+        resp = requests.post(agent_url, json=payload, timeout=8)
+        resp.raise_for_status()
+        try:
+            data = resp.json()
+            if isinstance(data, dict) and data.get("exercise_pool"):
+                return data
+            if isinstance(data, dict) and data.get("response"):
+                return {"exercise_pool": [], "total": 0, "agent_text": data.get("response")}
+            return {"exercise_pool": [], "total": 0, "agent_text": str(data)}
+        except ValueError:
+            return {"exercise_pool": [], "total": 0, "agent_text": resp.text}
+    except Exception as e:
+        print(f"Agent call failed: {e}. Falling back to RAG.")
+
+    # Buscar ejercicios relevantes
+    results = rag.search(
+        query=free_text or "ejercicios variados equilibrados",
+        top_k=days_count * 3,
+        likes=likes_list,
+        injuries=injuries_list,
+        time_pref=morning_or_evening
+    )
+
+    exercise_pool = []
+    for r in results:
+        ex = r["exercise"]
+        duration_range = ex.get("duration_min", [40, 50])
+        avg_duration = sum(duration_range) // len(duration_range)
+
+        exercise_pool.append({
+            "id": ex.get("id"),
+            "name": ex.get("name"),
+            "modality": ex.get("modality"),
+            "intensity": ex.get("intensity"),
+            "duration_min": avg_duration,
+            "muscle_groups": ex.get("muscle_groups", []),
+            "tags": ex.get("tags", []),
+            "indoor": ex.get("indoor", False),
+            "contraindications": ex.get("contraindications", []),
+            "rag_score": round(r["score"], 3)
+        })
+
+    return {
+        "exercise_pool": exercise_pool,
+        "total": len(exercise_pool),
+        "query_processed": free_text,
+        "source": "bedrock-semantic-rag"
+    }
+
+
 @app.get("/exercises/{exercise_id}")
 def get_exercise(exercise_id: str):
     """
@@ -309,6 +382,31 @@ def recommend_exercises(
     likes_list = [l.strip() for l in likes.split(",") if l.strip()]
     injuries_list = [i.strip() for i in injuries.split(",") if i.strip()]
     
+    # Hardcode the external agent URL (Lambda) to call
+    agent_url = "https://ptqkrdfdipexb4sfnkztkrqvuu0dmccl.lambda-url.eu-west-1.on.aws/exercise/recommend"
+    if agent_url:
+        try:
+            payload = {
+                "prompt": f"Quiero un plan de {days_count} días para: {free_text}. Preferencias: {likes}. Lesiones: {injuries}."
+            }
+            resp = requests.post(agent_url, json=payload, timeout=8)
+            resp.raise_for_status()
+            # Agent may return plain text or JSON - try to parse JSON first
+            try:
+                data = resp.json()
+                # If agent returns a nested structure, try to find 'exercise_pool' or 'response'
+                if isinstance(data, dict) and data.get("exercise_pool"):
+                    return data
+                if isinstance(data, dict) and data.get("response"):
+                    return {"exercise_pool": [], "total": 0, "agent_text": data.get("response")}
+                # Fallback to put the text in agent_text
+                return {"exercise_pool": [], "total": 0, "agent_text": str(data)}
+            except ValueError:
+                # Not JSON, return text
+                return {"exercise_pool": [], "total": 0, "agent_text": resp.text}
+        except Exception as e:
+            print(f"Agent call failed: {e}. Falling back to RAG.")
+
     # Buscar ejercicios relevantes
     results = rag.search(
         query=free_text or "ejercicios variados equilibrados",
