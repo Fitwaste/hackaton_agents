@@ -1,344 +1,105 @@
-# AI Fitness & Food — README de Deploy, Salud y Operación (AWS Copilot)
+# Fitness-Food App · Microservicios en AWS Copilot (FastAPI)
 
-Este README trae **todo** lo necesario para desplegar y operar la demo multi-servicio en **AWS ECS Fargate** con **AWS Copilot**:
+Orquesta un plan semanal de **nutrición + ejercicio + calendario** con microservicios en **AWS ECS Fargate** usando **AWS Copilot** y **Service Connect** (DNS interno).
 
-- **exercises** (Backend Service, puerto 8002)
-- **food** (Backend Service, puerto 8001)
-- **scheduler** (Backend Service, puerto 8003)
-- **orchestrator** (Load Balanced Web Service, expone `/api`)
-- **frontend** (Load Balanced Web Service, expone `/`)
+## 🚀 Objetivo
+- Generar un plan semanal que combine **macros**, **lista de la compra** y **sesiones de entrenamiento**, y lo **calendarice**.
+- Exponer un único endpoint público (orchestrator) y comunicar el resto **por red interna** con Service Connect.
 
-> ⚠️ Los comandos están pensados para **PowerShell en Windows** (tu contexto). En Linux/Mac, sustituye `^` por `\` en `curl` y quita backticks.
+## 🧱 Arquitectura
+```
+Internet ─▶ ALB (orchestrator) ─▶ /api/*
+                    │
+                    ├─ exercises.{env}.{app}.local:8002
+                    ├─ food.{env}.{app}.local:8001
+                    └─ scheduler.{env}.{app}.local:8003
+```
+Servicios:
+- **orchestrator (LB Web Service)**: API pública `/api/*` (FastAPI). Llama a los demás.
+- **food (Backend)**: RAG/Mock para **lista de la compra + meal plan**.
+- **exercises (Backend)**: RAG para **pool** de ejercicios.
+- **scheduler (Backend)**: compone el **calendario** final.
 
----
+> Los dominios internos los crea Copilot: `http://{service}.{env}.{app}.local:{port}` (ej.: `http://food.prod.fitness-food-app.local:8001`).
 
-## 0) Requisitos
+## 🔁 Flujo de orquestación
+1. **Macros** locales (rápido, determinista).
+2. **Exercises**: consulta RAG (3–8s típicamente).
+3. **Food**: intenta **agente** (Bedrock) y, si no, **local/mock**.
+4. **Scheduler**: compone la semana (10–25s con agente).
+5. Devuelve: macros, cesta/menús, calendario, métricas y **warnings**.
 
-- **Docker Desktop** encendido.
-- **AWS CLI v2** y **Copilot CLI** instalados.
-- Usuario IAM con permisos para ECS/ECR/CloudFormation, y región **eu-west-1**.
-
-Comprobación de credenciales:
-```powershell
-aws sts get-caller-identity
-# Si falla, configura:
-aws configure
-# Default region: eu-west-1
-# Default output: json
+## 🗂️ Estructura (resumen)
+```
+copilot/
+  orchestrator/manifest.yml
+  food/manifest.yml
+  exercises/manifest.yml
+  scheduler/manifest.yml
+services/
+  orchestrator/ (FastAPI)
+  grocery_shopper/ (servicio "food")
+  exercises/
+  scheduler/
 ```
 
-Asegúrate de no tener credenciales en variables de entorno que pisen tu perfil:
-```powershell
-Remove-Item Env:AWS_ACCESS_KEY_ID     -ErrorAction SilentlyContinue
-Remove-Item Env:AWS_SECRET_ACCESS_KEY -ErrorAction SilentlyContinue
-Remove-Item Env:AWS_SESSION_TOKEN     -ErrorAction SilentlyContinue
-```
+## ⚙️ Puntos clave de configuración
+- **Service Connect** activado en todos los servicios (`network.connect: true`).
+- **Healthchecks** activos (si no, el DNS interno no se publica).
+- **orchestrator** sirve en `/api` (usar `root_path="/api"` en FastAPI).
+- Variables de entorno para **timeouts** y **retries**.
+- En `food`, puedes usar `USE_MOCK_FOOD=true` para forzar respuesta local sin Bedrock.
 
----
-
-## 1) Estructura (referencia rápida)
-
-```
-.
-├─ services/
-│  ├─ exercises/
-│  ├─ food/
-│  ├─ scheduler/
-│  └─ orchestrator/
-├─ app-frontend/        # Streamlit frontend
-└─ copilot/
-   ├─ exercises/manifest.yml
-   ├─ food/manifest.yml
-   ├─ scheduler/manifest.yml
-   ├─ orchestrator/manifest.yml
-   └─ frontend/manifest.yml
-```
-
-**Manifest de `orchestrator` (resumen):**
-```yaml
-name: orchestrator
-type: Load Balanced Web Service
-
-image:
-  build:
-    context: ./services/orchestrator
-    dockerfile: ./services/orchestrator/Dockerfile
-port: 8000
-
-http:
-  path: /api
-  healthcheck:
-    path: /healthz
-    healthy_threshold: 2
-    interval: 10s
-    timeout: 5s
-
-cpu: 256
-memory: 512
-
-variables:
-  EXER_PLANNER_URL: "http://exercises.${COPILOT_ENVIRONMENT_NAME}.${COPILOT_APPLICATION_NAME}.local:8002"
-  EXER_TIMEOUT_SEC: 8
-  EXER_RETRIES: 0
-  FOOD_AGENT_URL:   "http://food.${COPILOT_ENVIRONMENT_NAME}.${COPILOT_APPLICATION_NAME}.local:8001"
-  FOOD_TIMEOUT_SEC: 10
-  FOOD_RETRIES: 0
-  SCHEDULER_URL:    "http://scheduler.${COPILOT_ENVIRONMENT_NAME}.${COPILOT_APPLICATION_NAME}.local:8003"
-  APP_VERSION: 0.1.0
-  ENVIRONMENT: ${COPILOT_ENVIRONMENT_NAME}
-```
-
-**Manifest de `frontend` (resumen):**
-```yaml
-name: frontend
-type: Load Balanced Web Service
-
-image:
-  build: app-frontend/Dockerfile
-  port: 8501
-
-http:
-  path: "/"
-  healthcheck:
-    path: "/"
-    grace_period: 30s
-
-network:
-  connect: true
-
-variables:
-  # DNS interno vía Service Connect
-  ORCHESTRATOR_URL: "http://orchestrator.${COPILOT_ENVIRONMENT_NAME}.${COPILOT_APPLICATION_NAME}.local:8000/orchestrator/plan"
-```
-
-> **DNS internos (Service Connect):**
-> - `exercises.${ENV}.${APP}.local:8002`
-> - `food.${ENV}.${APP}.local:8001`
-> - `scheduler.${ENV}.${APP}.local:8003`
-> - `orchestrator.${ENV}.${APP}.local:8000`
-
----
-
-## 2) Inicialización (solo 1ª vez)
-
-Desde la **raíz del repo**:
-
-```powershell
-# Crea la app y el entorno (una vez)
-copilot app init --name fitness-food-app
+## ▶️ Despliegue (mínimo necesario)
+1) Crear app/entorno (una vez):
+```bash
+copilot app init fitness-food-app
 copilot env init --name prod --region eu-west-1
+copilot env deploy --name prod
 ```
 
-Si NO existen manifests y quieres generarlos (no los dupliques si ya están):
-```powershell
-copilot svc init --name exercises    --svc-type "Backend Service"           --dockerfile ./services/exercises/Dockerfile     --port 8002
-copilot svc init --name food         --svc-type "Backend Service"           --dockerfile ./services/food/Dockerfile          --port 8001
-copilot svc init --name scheduler    --svc-type "Backend Service"           --dockerfile ./services/scheduler/Dockerfile     --port 8003
-copilot svc init --name orchestrator --svc-type "Load Balanced Web Service" --dockerfile ./services/orchestrator/Dockerfile  --port 8000
-copilot svc init --name frontend     --svc-type "Load Balanced Web Service" --dockerfile ./app-frontend/Dockerfile           --port 8501
-```
-
----
-
-## 3) Despliegue (orden recomendado)
-
-Asegúrate de que **Docker Desktop** está “Running”.
-
-```powershell
-# 1) Servicios internos
-copilot svc deploy --name exercises  --env prod
-copilot svc deploy --name food       --env prod
-copilot svc deploy --name scheduler  --env prod
-
-# 2) Orchestrator (API pública /api)
+2) Desplegar (orden recomendado):
+```bash
+copilot svc deploy --name food --env prod
+copilot svc deploy --name exercises --env prod
+copilot svc deploy --name scheduler --env prod
 copilot svc deploy --name orchestrator --env prod
-
-# 3) Frontend (UI pública /)
-copilot svc deploy --name frontend --env prod
 ```
 
-**Forzar redeploy** si no detecta cambios:
-```powershell
-copilot svc deploy --name orchestrator --env prod --force
-copilot svc deploy --name frontend     --env prod --force
+3) Obtener URL pública del ALB:
+```bash
+copilot svc show --name orchestrator --env prod
 ```
 
----
+## 🧪 Pruebas rápidas
+- **Health** (ALB): `GET https://<TU-ALB>/api/healthz`  
+- **Plan**: POST a `/api/orchestrator/plan` con el perfil del usuario.  
+- **Debug** del orchestrator:  
+  - `/api/debug/connectivity` (pings internos)  
+  - `/api/debug/last-calls`  
+  - `/api/debug/service-stats`
 
-## 4) URLs públicas
-
-Cuando despliegas un **LB Web Service**, Copilot imprime el **ALB**:
+## 🧰 Comandos útiles
+- Logs:
+```bash
+copilot svc logs --name orchestrator --env prod --since 1h
+copilot svc logs --name food --env prod --since 1h
 ```
-http://fitnes-Publi-XXXXXXXX.eu-west-1.elb.amazonaws.com
-```
-
-- **Frontend (UI):**  
-  `http://fitnes-Publi-XXXXXXXX.eu-west-1.elb.amazonaws.com/`
-
-- **Orchestrator (API):**  
-  Health: `http://fitnes-Publi-XXXXXXXX.eu-west-1.elb.amazonaws.com/api/healthz`  
-  Plan:   `http://fitnes-Publi-XXXXXXXX.eu-west-1.elb.amazonaws.com/api/orchestrator/plan`
-
-Obtener la URL vía CloudFormation:
-```powershell
-aws cloudformation describe-stacks ^
-  --stack-name fitness-food-app-prod-orchestrator ^
-  --query "Stacks[0].Outputs[?OutputKey=='ServiceURL'].OutputValue" ^
-  --output text
+- Exec (imágenes slim traen pocas utilidades):
+```bash
+copilot svc exec --name food --env prod --command sh
+# prueba simple:
+curl -s localhost:8001/healthz
 ```
 
----
+## 🧑‍⚕️ Troubleshooting
+- **No resuelve `food.prod.fitness-food-app.local`**  
+  - Falta **healthcheck** en `food` → la malla no publica el endpoint.  
+  - `network.connect` desactivado.  
+  - El servicio no arrancó o está en `Stopped`.  
+  - Revisa `copilot svc logs --name food`.
 
-## 5) Health checks y pruebas
-
-**Orchestrator – healthz (público):**
-```powershell
-curl -sS http://fitnes-Publi-XXXXXXXX.eu-west-1.elb.amazonaws.com/api/healthz
-```
-
-**Orchestrator – `/orchestrator/plan` (público):**
-```powershell
-$body = @{
-  user_id         = "demo-user"
-  age             = 29
-  sex             = "male"
-  height_cm       = 178
-  weight_kg       = 83.5
-  goal            = "fat_loss"
-  experience      = "beginner"
-  days_available  = @("Mon","Wed","Fri","Sun")
-  injuries        = @()
-  diet            = @{ preferences=@(); exclusions=@(); budget_eur_per_week=45 }
-  location        = "Barcelona"
-  exercise_prefs  = @{ free_text="morning runs and 2 strength" }
-} | ConvertTo-Json
-
-curl -sS -X POST "http://fitnes-Publi-XXXXXXXX.eu-west-1.elb.amazonaws.com/api/orchestrator/plan" `
-  -H "Content-Type: application/json" `
-  -d $body
-```
-
-**Health interno (desde un contenedor, Service Connect):**
-```powershell
-copilot svc exec --name frontend --env prod --command "curl -sS http://orchestrator.prod.fitness-food-app.local:8000/healthz"
-```
-
----
-
-## 6) Estado, logs y depuración
-
-**Estado de servicios:**
-```powershell
-copilot svc status --name exercises
-copilot svc status --name food
-copilot svc status --name scheduler
-copilot svc status --name orchestrator
-copilot svc status --name frontend
-```
-
-**Logs en tiempo real:**
-```powershell
-copilot svc logs --name orchestrator --follow
-copilot svc logs --name frontend --follow
-```
-
-**Variables dentro del contenedor:**
-```powershell
-copilot svc exec --name frontend --env prod --command "printenv ORCHESTRATOR_URL"
-```
-
-**Shell/Comandos en contenedor:**
-```powershell
-copilot svc exec --name orchestrator --env prod --command "ls -la"
-```
-
----
-
-## 7) Problemas comunes
-
-**`The security token included in the request is invalid` (AWS CLI):**
-```powershell
-aws sts get-caller-identity
-# Si falla:
-aws configure
-# Region: eu-west-1 | output: json
-
-# Elimina variables de entorno que pisen tu perfil:
-Remove-Item Env:AWS_ACCESS_KEY_ID     -ErrorAction SilentlyContinue
-Remove-Item Env:AWS_SECRET_ACCESS_KEY -ErrorAction SilentlyContinue
-Remove-Item Env:AWS_SESSION_TOKEN     -ErrorAction SilentlyContinue
-```
-
-**`docker daemon is not responsive` durante deploy:**
-- Abre **Docker Desktop**, espera a “Running”.
-
-**Frontend muestra `{"detail":"Not Found"}`:**
-- Estás abriendo la **URL del orchestrator**; usa la **URL del frontend**.
-- O bien el ALB aún no ha pasado health; espera unos segundos y refresca.
-
-**El frontend llama a `localhost`:**
-- En `copilot/frontend/manifest.yml` debe estar:
-  ```yaml
-  ORCHESTRATOR_URL: "http://orchestrator.${COPILOT_ENVIRONMENT_NAME}.${COPILOT_APPLICATION_NAME}.local:8000/orchestrator/plan"
-  ```
-- Redeploy:
-  ```powershell
-  copilot svc deploy --name frontend --env prod --force
-  ```
-
----
-
-## 8) Mantenimiento
-
-**Mostrar detalles de un servicio:**
-```powershell
-copilot svc show --name orchestrator
-```
-
-**Eliminar servicio (⚠️ destruye la pila de ese servicio):**
-```powershell
-copilot svc delete --name orchestrator --env prod
-```
-
-**Eliminar app completa (⚠️ destruye TODO):**
-```powershell
-copilot app delete
-```
-
----
-
-## 9) Orden de arranque recomendado (resumen)
-
-```powershell
-# Internos
-copilot svc deploy --name exercises  --env prod
-copilot svc deploy --name food       --env prod
-copilot svc deploy --name scheduler  --env prod
-
-# Público API
-copilot svc deploy --name orchestrator --env prod
-
-# Web UI
-copilot svc deploy --name frontend --env prod
-```
-
----
-
-## 10) Endpoints de referencia
-
-- **Orchestrator (público):**
-  - `GET  /api/healthz`
-  - `POST /api/orchestrator/plan`
-
-- **Frontend (público):**
-  - `GET /` (Streamlit UI)
-
-- **Servicios internos (solo dentro del VPC mediante Service Connect):**
-  - `http://exercises.${ENV}.${APP}.local:8002/...`
-  - `http://food.${ENV}.${APP}.local:8001/...`
-  - `http://scheduler.${ENV}.${APP}.local:8003/...`
-  - `http://orchestrator.${ENV}.${APP}.local:8000/...`
-
----
-
-**Listo.** Con este README puedes **inicializar**, **desplegar**, **verificar health**, **ver logs** y **depurar** la conectividad entre servicios en tu entorno **prod** de AWS Copilot.
+- **ECS Deployment Circuit Breaker**  
+  - El contenedor no llega a `healthy`.  
+  - Verifica que escucha en el **puerto** correcto, variables requeridas y healthcheck `/healthz`.  
+  - Revisa eventos con `copilot svc show` y logs de arranque.

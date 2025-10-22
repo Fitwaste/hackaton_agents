@@ -10,24 +10,29 @@ image:
 http:
   path: /api
   healthcheck:
-    path: /healthz
+    path: /api/healthz
     healthy_threshold: 2
-    interval: 10s
-    timeout: 5s
+    interval: 15s
+    timeout: 10s
+    grace_period: 90s  # ✅ AÑADIR
 
-cpu: 256
-memory: 512
+cpu: 512  # ✅ Aumentado (el tracker consume más CPU)
+memory: 1024  # ✅ Aumentado
 exec: true
 network:
   connect: true
 
 variables:
-  SCHEDULER_URL: "http://fitnes-Publi-0x8xDXJ52evv-928484117.eu-west-1.elb.amazonaws.com/scheduler"  # ⬅️ AÑADIDO /scheduler
+  SCHEDULER_URL: "http://scheduler.prod.fitness-food-app.local:8003"
   EXER_PLANNER_URL: "http://exercises.prod.fitness-food-app.local:8002"
   FOOD_AGENT_URL: "http://food.prod.fitness-food-app.local:8001"
-  EXER_TIMEOUT_SEC: 8
-  EXER_RETRIES: 0
-  FOOD_TIMEOUT_SEC: 10
-  FOOD_RETRIES: 0
+  EXER_TIMEOUT_SEC: 30  # ← Verifica este valor
+  EXER_RETRIES: 1
+  FOOD_TIMEOUT_SEC: 30  # ← Verifica este valor
+  FOOD_RETRIES: 1
+
+  SCHEDULER_TIMEOUT_SEC: 45  # ← Verifica este valor
+
   APP_VERSION: 0.1.0
   ENVIRONMENT: ${COPILOT_ENVIRONMENT_NAME}
+  LOG_LEVEL: "INFO"

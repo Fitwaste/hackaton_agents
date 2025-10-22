@@ -10,11 +10,17 @@ image:
 http:
   path: /scheduler
   healthcheck:
-    path: /healthz
+    path: /scheduler/healthz  # ⬅️ CAMBIO: path completo
+    healthy_threshold: 2
+    interval: 15s
+    timeout: 10s
+    grace_period: 90s  # ⬅️ AÑADIR: Bedrock Agent tarda en arrancar
 
 cpu: 512
 memory: 1024
 count: 1
+network:
+  connect: true  # ✅ CRÍTICO: debe estar presente
 
 # 🔑 Variables de entorno (incluye los IDs directamente)
 variables:
