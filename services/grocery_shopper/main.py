@@ -5,8 +5,8 @@ from typing import List, Dict, Any, Optional
 import os, json, re, random, statistics, uuid
 import pandas as pd
 from datetime import datetime, timedelta
-from services.grocery_shopper import settings
-from services.grocery_shopper import mock_food
+import settings
+import mock_food
 
 # Import Bedrock agent utilities
 try:

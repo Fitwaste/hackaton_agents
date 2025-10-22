@@ -1,7 +1,0 @@
-nohup: ignoring input
-INFO:     Started server process [243927]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-ERROR:    [Errno 98] error while attempting to bind on address ('0.0.0.0INFO:     127.0.0.1:52508 - "POST /agent/query HTTP/1.1" 200 OK
-on shutdown.
-INFO:     Application shutdown complete.
