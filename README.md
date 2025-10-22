@@ -1,12 +1,12 @@
-# Fitness-Food App · Microservicios en AWS Copilot (FastAPI)
+# Fitness-Food App · Microservices on AWS Copilot (FastAPI)
 
-Orquesta un plan semanal de **nutrición + ejercicio + calendario** con microservicios en **AWS ECS Fargate** usando **AWS Copilot** y **Service Connect** (DNS interno).
+Orchestrate a weekly plan of **nutrition + exercise + calendar** using microservices on **AWS ECS Fargate** with **AWS Copilot** and **Service Connect** (internal DNS).
 
-## 🚀 Objetivo
-- Generar un plan semanal que combine **macros**, **lista de la compra** y **sesiones de entrenamiento**, y lo **calendarice**.
-- Exponer un único endpoint público (orchestrator) y comunicar el resto **por red interna** con Service Connect.
+## 🚀 Objective
+- Generate a weekly plan combining **macros**, **shopping list**, and **training sessions**, and **schedule** it.
+- Expose a single **public endpoint** (orchestrator) and communicate internally using **Service Connect**.
 
-## 🧱 Arquitectura
+## 🧱 Architecture
 ```
 Internet ─▶ ALB (orchestrator) ─▶ /api/*
                     │
@@ -14,22 +14,22 @@ Internet ─▶ ALB (orchestrator) ─▶ /api/*
                     ├─ food.{env}.{app}.local:8001
                     └─ scheduler.{env}.{app}.local:8003
 ```
-Servicios:
-- **orchestrator (LB Web Service)**: API pública `/api/*` (FastAPI). Llama a los demás.
-- **food (Backend)**: RAG/Mock para **lista de la compra + meal plan**.
-- **exercises (Backend)**: RAG para **pool** de ejercicios.
-- **scheduler (Backend)**: compone el **calendario** final.
+Services:
+- **orchestrator (LB Web Service)**: Public API `/api/*` (FastAPI). Calls the rest.
+- **food (Backend)**: RAG/Mock for **shopping list + meal plan**.
+- **exercises (Backend)**: RAG for **exercise pool**.
+- **scheduler (Backend)**: builds the **final schedule**.
 
-> Los dominios internos los crea Copilot: `http://{service}.{env}.{app}.local:{port}` (ej.: `http://food.prod.fitness-food-app.local:8001`).
+> Copilot creates internal domains: `http://{service}.{env}.{app}.local:{port}` (e.g. `http://food.prod.fitness-food-app.local:8001`).
 
-## 🔁 Flujo de orquestación
-1. **Macros** locales (rápido, determinista).
-2. **Exercises**: consulta RAG (3–8s típicamente).
-3. **Food**: intenta **agente** (Bedrock) y, si no, **local/mock**.
-4. **Scheduler**: compone la semana (10–25s con agente).
-5. Devuelve: macros, cesta/menús, calendario, métricas y **warnings**.
+## 🔁 Orchestration Flow
+1. **Macros** locally (fast, deterministic).
+2. **Exercises**: RAG query (typically 3–8s).
+3. **Food**: tries **agent** (Bedrock) and if not, **local/mock**.
+4. **Scheduler**: builds the week (10–25s with agent).
+5. Returns: macros, basket/menus, calendar, metrics and **warnings**.
 
-## 🗂️ Estructura (resumen)
+## 🗂️ Structure (summary)
 ```
 copilot/
   orchestrator/manifest.yml
@@ -38,27 +38,27 @@ copilot/
   scheduler/manifest.yml
 services/
   orchestrator/ (FastAPI)
-  grocery_shopper/ (servicio "food")
+  grocery_shopper/ (service "food")
   exercises/
   scheduler/
 ```
 
-## ⚙️ Puntos clave de configuración
-- **Service Connect** activado en todos los servicios (`network.connect: true`).
-- **Healthchecks** activos (si no, el DNS interno no se publica).
-- **orchestrator** sirve en `/api` (usar `root_path="/api"` en FastAPI).
-- Variables de entorno para **timeouts** y **retries**.
-- En `food`, puedes usar `USE_MOCK_FOOD=true` para forzar respuesta local sin Bedrock.
+## ⚙️ Key Configuration Points
+- **Service Connect** enabled in every service (`network.connect: true`).
+- **Healthchecks** active (if not, internal DNS is not published).
+- **orchestrator** serves at `/api` (use `root_path="/api"` in FastAPI).
+- Environment variables for **timeouts** and **retries**.
+- In `food`, you can use `USE_MOCK_FOOD=true` to force local response without Bedrock.
 
-## ▶️ Despliegue (mínimo necesario)
-1) Crear app/entorno (una vez):
+## ▶️ Deployment (minimal required)
+1) Create app/environment (once):
 ```bash
 copilot app init fitness-food-app
 copilot env init --name prod --region eu-west-1
 copilot env deploy --name prod
 ```
 
-2) Desplegar (orden recomendado):
+2) Deploy (recommended order):
 ```bash
 copilot svc deploy --name food --env prod
 copilot svc deploy --name exercises --env prod
@@ -66,40 +66,40 @@ copilot svc deploy --name scheduler --env prod
 copilot svc deploy --name orchestrator --env prod
 ```
 
-3) Obtener URL pública del ALB:
+3) Get public ALB URL:
 ```bash
 copilot svc show --name orchestrator --env prod
 ```
 
-## 🧪 Pruebas rápidas
-- **Health** (ALB): `GET https://<TU-ALB>/api/healthz`  
-- **Plan**: POST a `/api/orchestrator/plan` con el perfil del usuario.  
-- **Debug** del orchestrator:  
-  - `/api/debug/connectivity` (pings internos)  
+## 🧪 Quick Tests
+- **Health** (ALB): `GET https://<YOUR-ALB>/api/healthz`  
+- **Plan**: POST to `/api/orchestrator/plan` with user profile.  
+- **Debug** on orchestrator:  
+  - `/api/debug/connectivity` (internal pings)  
   - `/api/debug/last-calls`  
   - `/api/debug/service-stats`
 
-## 🧰 Comandos útiles
+## 🧰 Useful Commands
 - Logs:
 ```bash
 copilot svc logs --name orchestrator --env prod --since 1h
 copilot svc logs --name food --env prod --since 1h
 ```
-- Exec (imágenes slim traen pocas utilidades):
+- Exec (slim images have few tools):
 ```bash
 copilot svc exec --name food --env prod --command sh
-# prueba simple:
+# simple test:
 curl -s localhost:8001/healthz
 ```
 
 ## 🧑‍⚕️ Troubleshooting
-- **No resuelve `food.prod.fitness-food-app.local`**  
-  - Falta **healthcheck** en `food` → la malla no publica el endpoint.  
-  - `network.connect` desactivado.  
-  - El servicio no arrancó o está en `Stopped`.  
-  - Revisa `copilot svc logs --name food`.
+- **Cannot resolve `food.prod.fitness-food-app.local`**  
+  - Missing **healthcheck** in `food` → mesh won’t publish endpoint.  
+  - `network.connect` disabled.  
+  - Service didn't start or is `Stopped`.  
+  - Check `copilot svc logs --name food`.
 
 - **ECS Deployment Circuit Breaker**  
-  - El contenedor no llega a `healthy`.  
-  - Verifica que escucha en el **puerto** correcto, variables requeridas y healthcheck `/healthz`.  
-  - Revisa eventos con `copilot svc show` y logs de arranque.
+  - Container never becomes `healthy`.  
+  - Verify it listens on the correct **port**, required variables, and healthcheck `/healthz`.  
+  - Check events via `copilot svc show` and startup logs.
