@@ -11,6 +11,14 @@ cpu: 256
 memory: 512
 exec: true 
 
+healthcheck:
+  path: /healthz       # <-- Tell ECS to use your /healthz endpoint
+  port: 8001            # Make sure it checks the right port
+  grace_period: 20s     # Give Uvicorn 20s to start up
+  interval: 10s         # Check every 10s
+  retries: 2            # Mark as unhealthy after 2 failures
+  timeout: 5s
+
 variables:
   AWS_REGION: "eu-west-1"
   DEFAULT_BUDGET_EUR_PER_WEEK: "45"
